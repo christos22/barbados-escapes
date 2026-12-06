@@ -739,7 +739,8 @@ body.post-type-site_message.editor-styles-wrapper .wp-block-button:not([class*='
 
 @media (max-width: 781px) {
 	.editor-styles-wrapper .vvm-header__bar {
-		grid-template-columns: 40px minmax(0, 1fr) 40px;
+		/* Mirrors the frontend: Contact stays visible beside the menu on phones. */
+		grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
 		min-height: 88px;
 	}
 
@@ -747,7 +748,16 @@ body.post-type-site_message.editor-styles-wrapper .wp-block-button:not([class*='
 		gap: 0;
 	}
 
-	.editor-styles-wrapper .vvm-header__contact,
+	.editor-styles-wrapper .vvm-header__utility--left {
+		gap: 0.6rem;
+	}
+
+	.editor-styles-wrapper .vvm-header__contact {
+		font-size: 0.78rem;
+		letter-spacing: 0.12em;
+		white-space: nowrap;
+	}
+
 	.editor-styles-wrapper .vvm-header__utility--right {
 		display: none !important;
 	}

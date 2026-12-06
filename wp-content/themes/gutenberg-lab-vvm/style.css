@@ -4009,7 +4009,8 @@ body.vvm-has-hero-header:has(.vvm-villa-gallery-hero__stage .is-active > .vvm-vi
 
 @media (max-width: 781px) {
 	.vvm-header__bar {
-		grid-template-columns: 40px minmax(0, 1fr) 40px;
+		/* Equal side columns keep the logo centred while the left one fits menu + Contact. */
+		grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
 		min-height: var(--vvm-header-height, 96px);
 		column-gap: 0.75rem;
 	}
@@ -4018,12 +4019,22 @@ body.vvm-has-hero-header:has(.vvm-villa-gallery-hero__stage .is-active > .vvm-vi
 		gap: 0;
 	}
 
+	.vvm-header__utility--left {
+		gap: 0.6rem;
+	}
+
 	.vvm-header__brand {
 		grid-column: 2;
 		justify-self: center;
 	}
 
-	.vvm-header__contact,
+	/* Client request: Contact stays visible next to the menu button on phones. */
+	.vvm-header__contact {
+		font-size: 0.78rem;
+		letter-spacing: 0.12em;
+		white-space: nowrap;
+	}
+
 	.vvm-header__utility--right {
 		display: none !important;
 	}
@@ -4090,6 +4101,30 @@ body.vvm-has-hero-header:has(.vvm-villa-gallery-hero__stage .is-active > .vvm-vi
 	.vvm-footer__legal-nav .wp-block-navigation__container {
 		justify-content: center;
 		column-gap: 1.25rem;
+	}
+}
+
+/* Narrow phones: tighten Contact so it clears the centred logo. */
+@media (max-width: 389px) {
+	.vvm-header__utility--left {
+		gap: 0.45rem;
+	}
+
+	.vvm-header__contact {
+		font-size: 0.72rem;
+		letter-spacing: 0.1em;
+	}
+}
+
+/* Very small phones (320px class): a slightly smaller logo keeps a clear gap. */
+@media (max-width: 359px) {
+	.vvm-header {
+		--vvm-header-compact-logo-width: 72px;
+	}
+
+	.vvm-header__contact {
+		font-size: 0.68rem;
+		letter-spacing: 0.08em;
 	}
 }
 
