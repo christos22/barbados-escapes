@@ -24,21 +24,24 @@ jobs:
       - name: Deploy and verify selected commit via OpenSSH
         env:
           GITHUB_SHA: ${{ github.sha }}
-          SSH_HOST: 209.182.196.26
-          SSH_PORT: 2222
-          SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
-          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          # Self-managed VPS (moved from InMotion shared hosting in December 2026).
+          SSH_HOST: 198.46.83.25
+          SSH_PORT: 22
+          # Pinned server host key (SHA256:jAatMS+oskizzuGZIfFxwd18DHrZVJwoXyBx9o787Po).
+          SSH_HOST_KEY: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDG5dyKzdUzIlIE4Qd/Y1bvbosGat5oXXw7FrnfYqZVZ
+          SSH_USERNAME: ${{ secrets.VPS_SSH_USERNAME }}
+          SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
         run: |
           set -euo pipefail
 
-          # Staging uses the same InMotion account and login key as production.
-          # The stable IP avoids intermittent resets from the old hostname.
-          : "${SSH_USERNAME:?Missing SSH_USERNAME secret}"
-          : "${SSH_PRIVATE_KEY:?Missing SSH_PRIVATE_KEY secret}"
+          # Staging uses the same deploy user and key as production; its PHP
+          # runs as a separate user that cannot read the live site.
+          : "${SSH_USERNAME:?Missing VPS_SSH_USERNAME secret}"
+          : "${SSH_PRIVATE_KEY:?Missing VPS_SSH_PRIVATE_KEY secret}"
 
           install -m 700 -d "$HOME/.ssh"
 
-          deploy_key="$HOME/.ssh/inmotion_deploy_key"
+          deploy_key="$HOME/.ssh/vps_deploy_key"
           known_hosts="$HOME/.ssh/known_hosts"
           remote_script="$RUNNER_TEMP/deploy-staging-remote.sh"
 
@@ -47,46 +50,27 @@ jobs:
           printf '%s\n' "$SSH_PRIVATE_KEY" > "$deploy_key"
           chmod 600 "$deploy_key"
 
-          touch "$known_hosts"
+          printf '%s %s\n' "$SSH_HOST" "$SSH_HOST_KEY" > "$known_hosts"
           chmod 600 "$known_hosts"
-
-          host_key_ready=false
-
-          for attempt in 1 2 3; do
-            echo "Collecting SSH host key, attempt ${attempt}/3..."
-
-            if ssh-keyscan -t ecdsa -p "$SSH_PORT" -T 10 "$SSH_HOST" >> "$known_hosts"; then
-              host_key_ready=true
-              break
-            fi
-
-            sleep_seconds=$(( attempt * 10 ))
-            echo "Host key scan failed. Retrying in ${sleep_seconds}s..."
-            sleep "$sleep_seconds"
-          done
-
-          if [ "$host_key_ready" != true ]; then
-            echo "Could not collect SSH host key for $SSH_HOST:$SSH_PORT"
-            exit 1
-          fi
 
           cat > "$remote_script" <<'REMOTE_SCRIPT'
           set -euo pipefail
 
-          readonly EXPECTED_REMOTE='ssh://git@github.com-barbados-escapes/christos22/barbados-escapes.git'
-          readonly REPOPATH='/home/grapsa5/repositories/barbados-escapes-staging'
-          readonly WORDPRESSPATH='/home/grapsa5/barbadosescapes.com/staging'
+          # The repository is public, so the server clones over HTTPS without a key.
+          readonly EXPECTED_REMOTE='https://github.com/christos22/barbados-escapes.git'
+          readonly REPOPATH='/var/www/barbadosescapes.com-staging/private/repo'
+          readonly WORDPRESSPATH='/var/www/barbadosescapes.com-staging/public/staging'
           readonly EXPECTED_URL='https://barbadosescapes.com/staging'
           readonly EXPECTED_PREFIX='vvm_'
           readonly THEME_SLUG='gutenberg-lab-vvm'
           readonly PLUGIN_SLUG='gutenberg-lab-blocks'
           readonly THEMEPATH="$WORDPRESSPATH/wp-content/themes/$THEME_SLUG"
           readonly PLUGINPATH="$WORDPRESSPATH/wp-content/plugins/$PLUGIN_SLUG"
-          readonly ROMELY_PRIVATE='/home/grapsa5/barbados-private-assets/romely/2026-09-15'
+          readonly ROMELY_PRIVATE='/var/www/barbadosescapes.com/private/romely/2026-09-15'
 
           # Fail closed before creating or copying anything. A staging-path
           # typo must never fall through to the production WordPress install.
-          test "$WORDPRESSPATH" = '/home/grapsa5/barbadosescapes.com/staging'
+          test "$WORDPRESSPATH" = '/var/www/barbadosescapes.com-staging/public/staging'
           test -f "$WORDPRESSPATH/wp-config.php"
           test -d "$WORDPRESSPATH/wp-content"
           wp --path="$WORDPRESSPATH" core is-installed --skip-plugins --skip-themes
@@ -154,9 +138,15 @@ jobs:
           bash "$REPOPATH/docs/scripts/install-licensed-romely.sh" install "$ROMELY_PRIVATE" "$THEMEPATH"
           test ! -e "$THEMEPATH/assets/fonts/tt-norms"
 
-          # Verify every repository-owned source file after the copy.
-          theme_drift=$(rsync -acni --exclude='/assets/fonts/romely/' "$REPOPATH/wp-content/themes/$THEME_SLUG/" "$THEMEPATH/")
-          plugin_drift=$(rsync -acni "$REPOPATH/wp-content/plugins/$PLUGIN_SLUG/" "$PLUGINPATH/")
+          # Server permission model: code is owned by the deploy user and only
+          # group-readable by the staging PHP user, which cannot change it.
+          find "$THEMEPATH" "$PLUGINPATH" -type d -exec chmod 2750 {} +
+          find "$THEMEPATH" "$PLUGINPATH" -type f -exec chmod 640 {} +
+
+          # Verify every repository-owned source file after the copy. Content
+          # only (-c, no -p/-g): permissions are set by the server model above.
+          theme_drift=$(rsync -rlcni --exclude='/assets/fonts/romely/' "$REPOPATH/wp-content/themes/$THEME_SLUG/" "$THEMEPATH/")
+          plugin_drift=$(rsync -rlcni "$REPOPATH/wp-content/plugins/$PLUGIN_SLUG/" "$PLUGINPATH/")
 
           if [ -n "$theme_drift" ] || [ -n "$plugin_drift" ]; then
             echo 'Staging code verification found files that did not copy cleanly.'
@@ -211,6 +201,7 @@ jobs:
               -o ServerAliveInterval=15 \
               -o ServerAliveCountMax=2 \
               -o StrictHostKeyChecking=yes \
+              -o UserKnownHostsFile="$known_hosts" \
               "$SSH_USERNAME@$SSH_HOST" \
               "GITHUB_SHA=$GITHUB_SHA bash -se" < "$remote_script"; then
               echo "Staging deployment verified on server and over HTTP."

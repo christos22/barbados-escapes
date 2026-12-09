@@ -23,12 +23,15 @@ This GitHub repository was verified public on 15 September 2026. Do not commit
 the purchased font files, ZIP, EULA, receipts or customer billing information.
 The theme's `assets/fonts/romely/` directory is ignored by Git.
 
-Private server directory (outside both WordPress document roots):
-`/home/grapsa5/barbados-private-assets/romely/2026-09-15/`.
+Private server directory (outside both WordPress document roots, owned by the
+deploy user `be`): `/var/www/barbadosescapes.com/private/romely/2026-09-15/`.
+Production and staging deploys both install from this one directory.
 
 It contains the original ZIP, EULA and extracted `Romely-Regular.woff2`.
 Use mode 700 for private directories and 600 for private files. Only the
-selected WOFF2 is installed in the website, with mode 644 for font loading.
+selected WOFF2 is installed in the website. The installer writes it as 644;
+the deploy workflows then apply the server's 640 code mode, which Nginx can
+still read through the site group.
 Do not copy the EULA or full font package into the publicly served theme.
 
 Local private copies are stored outside the WordPress checkout at
@@ -39,7 +42,7 @@ an authorised developer must obtain the licensed asset privately.
 
 ## Deployment and rollback
 
-All three deploy paths (staging Actions, production Actions and cPanel) run
+Both deploy paths (staging Actions and production Actions) run
 `docs/scripts/install-licensed-romely.sh check PRIVATE_DIRECTORY` before copying
 code. Installation rejects missing or changed source files. Font mirroring
 excludes Romely, then installs and verifies the exact licensed WOFF2 separately.

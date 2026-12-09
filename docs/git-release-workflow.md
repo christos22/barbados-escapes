@@ -51,4 +51,4 @@ legacy `staging` branch back into `main`.
 
 Git deploys custom theme and plugin code only. Villa records, pages, uploads,
 and database changes continue to use the separate guarded WordPress publishing
-commands documented in `docs/inmotion-backend-deployment.md`.
+commands documented in `docs/vps-backend-deployment.md`.

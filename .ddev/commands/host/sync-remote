@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-## Description: Refresh local DB/uploads from the live InMotion WordPress site
+## Description: Refresh local DB/uploads from the live production WordPress site
 ## Usage: sync-remote [--db-only] [--uploads-only] [--mirror-uploads] [--skip-snapshot] [--preserve-post=ID] [--dry-run]
 ## Example: "ddev sync-remote --db-only --preserve-post=92 --preserve-post=245"
 
@@ -10,7 +10,6 @@ ENV_FILE="${APPROOT}/.ddev/.env.sync-remote"
 ENV_EXAMPLE_FILE="${APPROOT}/.ddev/.env.sync-remote.example"
 LOCAL_UPLOADS_PATH="${APPROOT}/wp-content/uploads"
 LOCAL_WP_CONFIG_OVERRIDE="${APPROOT}/wp-config-ddev-local.php"
-SSH_KEY_PATH="/home/Quester/Nextcloud/Documents/Development/Server/SSH-Keys/inmotion"
 WP_CLI_MAINTENANCE_ARGS=(--skip-plugins --skip-themes)
 SSH_COMMON_ARGS=(-o BatchMode=yes -o ConnectTimeout=10)
 RSYNC_SSH_COMMAND="ssh -o BatchMode=yes -o ConnectTimeout=10"
@@ -338,7 +337,7 @@ restore_preserved_posts() {
 
 usage() {
 	cat <<'EOF'
-Refresh the local DDEV database and uploads from the live InMotion WordPress site.
+Refresh the local DDEV database and uploads from the live production WordPress site.
 
 Usage:
   ddev sync-remote [flags]
@@ -357,8 +356,8 @@ Flags:
 Before running:
   1. Copy .ddev/.env.sync-remote.example to .ddev/.env.sync-remote
   2. Fill in the live database credentials
-  3. Load the local SSH key into ssh-agent:
-     ssh-add /home/Quester/Nextcloud/Documents/Development/Server/SSH-Keys/inmotion
+  3. Open the SSH connection to the VPS (touch the OnlyKey):
+     ssh -o ControlPersist=4h -fN be-vps
 
 Safety:
   - Set REMOTE_EXPECTED_TABLE_PREFIX=vvm_ to refuse accidental staging imports.
@@ -467,7 +466,7 @@ LOCAL_SITE_URL="${LOCAL_SITE_URL%/}"
 REMOTE_UPLOADS_PATH="${REMOTE_WP_PATH%/}/wp-content/uploads/"
 
 if ! ssh_run "${REMOTE_SSH_HOST}" 'echo ok' >/dev/null 2>&1; then
-	fail "SSH authentication failed for ${REMOTE_SSH_HOST}. Unlock the key first with: ssh-add ${SSH_KEY_PATH}"
+	fail "SSH authentication failed for ${REMOTE_SSH_HOST}. Open the connection first (touch the OnlyKey): ssh -o ControlPersist=4h -fN ${REMOTE_SSH_HOST}"
 fi
 
 quoted_remote_wp_path=$(printf '%q' "${REMOTE_WP_PATH}")

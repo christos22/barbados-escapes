@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-## Description: Push the local DDEV database to the live InMotion WordPress site
+## Description: Push the local DDEV database to the live production WordPress site
 ## Usage: push-remote --db-only --yes [--dry-run] [--no-preserve-ai1wm-gdrive]
 ## Example: "ddev push-remote --db-only --yes"
 
@@ -8,7 +8,6 @@ set -euo pipefail
 APPROOT="${DDEV_APPROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}"
 ENV_FILE="${APPROOT}/.ddev/.env.sync-remote"
 ENV_EXAMPLE_FILE="${APPROOT}/.ddev/.env.sync-remote.example"
-SSH_KEY_PATH="/home/Quester/Nextcloud/Documents/Development/Server/SSH-Keys/inmotion"
 WP_CLI_MAINTENANCE_ARGS=(--skip-plugins --skip-themes)
 SSH_COMMON_ARGS=(-o BatchMode=yes -o ConnectTimeout=10)
 SCP_COMMON_ARGS=(-o BatchMode=yes -o ConnectTimeout=10)
@@ -119,7 +118,7 @@ current_local_table_prefix() {
 
 usage() {
 	cat <<'EOF'
-Push the local DDEV database to the live InMotion WordPress site.
+Push the local DDEV database to the live production WordPress site.
 
 Usage:
   ddev push-remote --db-only --yes [flags]
@@ -141,8 +140,8 @@ Safety:
 
 Before running:
   1. Confirm .ddev/.env.sync-remote contains the live database credentials.
-  2. Load the SSH key into ssh-agent:
-     ssh-add /home/Quester/Nextcloud/Documents/Development/Server/SSH-Keys/inmotion
+  2. Open the SSH connection to the VPS (touch the OnlyKey):
+     ssh -o ControlPersist=4h -fN be-vps
 EOF
 }
 
@@ -225,7 +224,7 @@ LOCAL_SITE_URL="${LOCAL_SITE_URL%/}"
 REMOTE_DB_BACKUP_DIR="${REMOTE_DB_BACKUP_DIR:-${REMOTE_WP_PATH%/}/../barbados-db-backups}"
 
 if ! ssh_run "${REMOTE_SSH_HOST}" 'echo ok' >/dev/null 2>&1; then
-	fail "SSH authentication failed for ${REMOTE_SSH_HOST}. Unlock the key first with: ssh-add ${SSH_KEY_PATH}"
+	fail "SSH authentication failed for ${REMOTE_SSH_HOST}. Open the connection first (touch the OnlyKey): ssh -o ControlPersist=4h -fN ${REMOTE_SSH_HOST}"
 fi
 
 quoted_remote_wp_path=$(printf '%q' "${REMOTE_WP_PATH}")

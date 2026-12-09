@@ -9,7 +9,6 @@ APPROOT="${DDEV_APPROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}
 ENV_FILE="${APPROOT}/.ddev/.env.sync-remote"
 ENV_EXAMPLE_FILE="${APPROOT}/.ddev/.env.sync-remote.example"
 TRANSFER_HELPER="${APPROOT}/.ddev/commands/host/push-post-transfer.php"
-SSH_KEY_PATH="/home/Quester/Nextcloud/Documents/Development/Server/SSH-Keys/inmotion"
 WP_CLI_MAINTENANCE_ARGS=(--skip-plugins --skip-themes)
 SSH_COMMON_ARGS=(-o BatchMode=yes -o ConnectTimeout=10)
 SCP_COMMON_ARGS=(-o BatchMode=yes -o ConnectTimeout=10)
@@ -35,7 +34,7 @@ fail() {
 
 usage() {
 	cat <<'EOF'
-Push one local WordPress post to the live InMotion site.
+Push one local WordPress post to the live production site.
 
 Usage:
   ddev push-post --post=ID --dry-run
@@ -188,7 +187,7 @@ REMOTE_POST_BACKUP_DIR="${REMOTE_POST_BACKUP_DIR:-${REMOTE_WP_PATH%/*}/barbados-
 REMOTE_EXPECTED_TABLE_PREFIX="${REMOTE_EXPECTED_TABLE_PREFIX:-}"
 
 if ! ssh_run "${REMOTE_SSH_HOST}" 'echo ok' >/dev/null 2>&1; then
-	fail "SSH authentication failed. Unlock the key first with: ssh-add ${SSH_KEY_PATH}"
+	fail "SSH authentication failed. Open the connection first (touch the OnlyKey): ssh -o ControlPersist=4h -fN ${REMOTE_SSH_HOST}"
 fi
 
 local_post_type="$(ddev wp post get "${post_id}" --field=post_type 2>/dev/null | tr -d '\r' | tail -n 1)"
