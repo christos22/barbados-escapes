@@ -7,7 +7,6 @@
 !.ddev/
 !.github/
 !.github/**
-!.cpanel.yml
 !docs/
 !docs/**
 !villa-content-template.xlsx
