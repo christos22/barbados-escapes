@@ -127,3 +127,9 @@ Gallery Escape listens at document level while a photo is visible, because click
 ### Bedroom gallery labels below photos
 
 The existing `isCardInteractive: false` variant identifies bedroom preview rails. Keep its image and copy in normal flow, with theme typography/colour tokens for the labels below it. Match Young Estates with a 230px photo height (220px up to 500px), 20px gaps, and approximately 300-356px desktop cards. Phone cards use YE's 87% of a 90vw content area, capped to fit BE's inner padding. `object-fit: cover` crops without stretching, and the image no longer needs a contrast overlay. This presentation change reuses saved child-block attributes and needs no content migration. PHP selects the uncropped `large` image family and advertises the narrower card widths through `sizes`; editor-only CSS keeps the media toolbar above each card.
+
+### Collections page and search order
+
+Collections are `villa_collection` terms; their names are the public labels and their slugs stay stable for shared `/villas/?villa_collection=` links. Public order is not in code: Intuitive Custom Post Order swaps the frontend `orderby` for its drag-and-drop `term_order` on every taxonomy enabled in its settings (Areas and Collections). `tools/villa-search/setup-collections.php` and `tools/navigation/add-collections-menu-item.php` apply the term and menu changes per environment, dry run by default.
+
+The page is plain blocks (media-panel hero, then full-width Split Content sections), so editors change text, photos, links and photo side in the block sidebar. Sections after a curtain hero need an opaque native background and zero block margins, or the fixed hero shows through. With `scrollbar-gutter: stable`, current Chromium already excludes the scrollbar from `100vw`, so full-width blocks inside post content bleed with the gutter instead of `vw`. On phones the Split Content image is pinned to its auto-height frame so it covers the frame.

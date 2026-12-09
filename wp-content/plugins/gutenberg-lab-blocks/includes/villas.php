@@ -1765,6 +1765,10 @@ function gutenberg_lab_blocks_get_villa_filter_terms( $taxonomy ) {
 			'hide_empty' => true,
 			'meta_key'   => 'villa_search_enabled',
 			'meta_value' => '1',
+			// Alphabetical is only the fallback. On the frontend, Intuitive Custom
+			// Post Order replaces this with its drag-and-drop term_order for every
+			// taxonomy enabled in Settings > Intuitive CPO (Areas and Collections),
+			// so editors set the public order in the admin list, not in code.
 			'orderby'    => 'name',
 			'order'      => 'ASC',
 		)
@@ -1820,21 +1824,16 @@ function gutenberg_lab_blocks_format_villa_search_term_label( $term_name ) {
 /**
  * Returns the client-facing label for a Villa Collection search option.
  *
- * Collection names intentionally retain "Villas" so each option reads as a
- * complete phrase. The Beach Club wording is reordered to stay concise within
- * the fixed-width search field; the stored term name and slug are unchanged.
+ * Collection term names are the client-approved public labels (for example
+ * "Beachfront" or "Beach Club Access"), so editors control the wording in
+ * Villas > Collections. The stored slug stays stable for shared search links.
+ * This function remains the single place to adjust labels if ever needed.
  *
  * @param string $term_name Stored taxonomy term name.
  * @return string
  */
 function gutenberg_lab_blocks_format_villa_search_collection_label( $term_name ) {
-	$term_name = trim( (string) $term_name );
-
-	if ( 0 === strcasecmp( $term_name, 'Villas with Beach Club Access' ) ) {
-		return __( 'Beach Club Access Villas', 'gutenberg-lab-blocks' );
-	}
-
-	return $term_name;
+	return trim( (string) $term_name );
 }
 
 /**

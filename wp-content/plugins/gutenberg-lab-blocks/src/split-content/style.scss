@@ -440,6 +440,14 @@
 			height: auto;
 		}
 
+		// With an auto-height frame, `height: 100%` can't resolve, so the photo
+		// kept its natural shape and left a band of frame colour below it. Pin it
+		// to the frame (which is position: relative) so it covers the full area.
+		&.split-content--layout-split .split-content__media-asset {
+			position: absolute;
+			inset: 0;
+		}
+
 		&.split-content--layout-overlap .split-content__content {
 			position: relative;
 			inset: auto;
