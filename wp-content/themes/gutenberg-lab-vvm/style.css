@@ -50,6 +50,15 @@ body:not(.home) .wp-site-blocks .vvm-page-hero :is(.media-panel__overlay-content
 	text-shadow: var(--wp--custom--hero--heading-shadow);
 }
 
+/* Hero titles with an editor line break (Shift+Enter), e.g. "The people behind<br>your stay",
+ * keep exactly those lines on every screen. Narrow phones shrink the 6XL size so the longest
+ * line fits the hero width (viewport minus ~3rem gutters; 8.6em covers the longest current line
+ * with slack). min() leaves tablet/desktop on the theme preset. !important beats WP's preset class.
+ */
+body:not(.home) .wp-site-blocks .vvm-page-hero h1.has-six-xl-font-size:has(br) {
+	font-size: min(var(--wp--preset--font-size--six-xl), calc((100vw - 3rem) / 8.6)) !important;
+}
+
 /* Filled buttons already provide a contrasting surface for their labels. */
 body:not(.home) .wp-site-blocks .vvm-page-hero .wp-block-button:not(.is-style-outline) .wp-block-button__link {
 	text-shadow: none;
