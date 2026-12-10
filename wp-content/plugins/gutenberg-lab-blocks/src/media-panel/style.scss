@@ -47,7 +47,12 @@
 	}
 
 	&.media-panel--height-full {
+		// Fallback for browsers without small-viewport units.
 		min-height: 100vh;
+		// iOS Safari's 100vh is the viewport with its bars hidden, so a
+		// bottom-aligned hero title started below the fold and the curtain
+		// section covered it on scroll. svh = the visible area on load.
+		min-height: 100svh;
 	}
 
 	&.media-panel--accent-border-top,
