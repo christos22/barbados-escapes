@@ -27,14 +27,15 @@ if ( ! defined( 'WP_CLI' ) || ! WP_CLI ) {
 
 $apply = in_array( 'apply', (array) ( $args ?? array() ), true );
 
-// Public order = array order. Existing slugs are kept; new terms get clean slugs.
+// Public order = array order. Existing slugs are kept (they match live), so
+// renaming never breaks old links and never creates a duplicate term.
 $approved = array(
-	array( 'slug' => 'signature', 'name' => 'Signature' ),
+	array( 'slug' => 'signature-villas', 'name' => 'Signature' ), // created on live by Natalie's team
 	array( 'slug' => 'beachfront-villas', 'name' => 'Beachfront' ),
 	array( 'slug' => 'villas-with-beach-club-access', 'name' => 'Beach Club Access' ),
 	array( 'slug' => 'fully-staffed-villas', 'name' => 'Fully Staffed' ),
 	array( 'slug' => 'golf-resort-villas', 'name' => 'Golf Resort' ),
-	array( 'slug' => 'mind-body', 'name' => 'Mind & Body' ),
+	array( 'slug' => 'mind-body-villas', 'name' => 'Mind & Body' ), // created on live by Natalie's team
 	array( 'slug' => 'family-villas', 'name' => 'Family' ),
 	array( 'slug' => 'wedding-villas', 'name' => 'Weddings' ),
 );
