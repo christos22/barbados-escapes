@@ -14,6 +14,21 @@ function barbados_push_post_excluded_meta_keys() {
 		'_gutenberg_lab_villa_availability_sync_status',
 		// The scaffold ID is local import provenance, not a live post relationship.
 		'_gutenberg_lab_villa_import_source_villa',
+		// Each site makes its own calendar link token; see the kept list below.
+		'_gutenberg_lab_villa_calendar_token',
+	);
+}
+
+/**
+ * Remote meta that a push must never touch.
+ *
+ * The villa calendar token is in links that agents, Airbnb and Vrbo already
+ * subscribe to on production. Replacing or deleting it would silently break
+ * every one of those subscriptions.
+ */
+function barbados_push_post_preserved_remote_meta_keys() {
+	return array(
+		'_gutenberg_lab_villa_calendar_token',
 	);
 }
 
@@ -320,6 +335,10 @@ function barbados_push_post_import_package( $data, $backup_dir, $target_status )
 	}
 
 	foreach ( array_keys( get_post_meta( $post_id ) ) as $meta_key ) {
+		if ( in_array( $meta_key, barbados_push_post_preserved_remote_meta_keys(), true ) ) {
+			continue;
+		}
+
 		delete_post_meta( $post_id, $meta_key );
 	}
 

@@ -77,27 +77,25 @@ function gutenberg_lab_blocks_maybe_install_villa_availability() {
 add_action( 'admin_init', 'gutenberg_lab_blocks_maybe_install_villa_availability' );
 
 /**
- * Adds the six-hour interval requested for the first iCal sync pass.
+ * Schedules the recurring villa availability sync every hour.
  *
- * @param array<string, array<string, mixed>> $schedules Existing schedules.
- * @return array<string, array<string, mixed>>
- */
-function gutenberg_lab_blocks_add_villa_availability_cron_interval( $schedules ) {
-	$schedules['gblb_six_hours'] = array(
-		'interval' => 6 * HOUR_IN_SECONDS,
-		'display'  => __( 'Every six hours', 'gutenberg-lab-blocks' ),
-	);
-
-	return $schedules;
-}
-add_filter( 'cron_schedules', 'gutenberg_lab_blocks_add_villa_availability_cron_interval' );
-
-/**
- * Schedules the recurring villa availability sync.
+ * Hourly because the outgoing villa calendar (villa-calendar-export.php) is
+ * only as fresh as this sync. Live runs due events every 5 minutes from a
+ * system cron job, so "hourly" really means about once an hour.
+ *
+ * Older installs have this hook on the retired six-hour schedule: clear it
+ * once and reschedule, so the change needs no manual step after deploy.
  */
 function gutenberg_lab_blocks_schedule_villa_availability_sync() {
-	if ( ! wp_next_scheduled( GUTENBERG_LAB_BLOCKS_VILLA_SYNC_HOOK ) ) {
-		wp_schedule_event( time() + HOUR_IN_SECONDS, 'gblb_six_hours', GUTENBERG_LAB_BLOCKS_VILLA_SYNC_HOOK );
+	$event = wp_get_scheduled_event( GUTENBERG_LAB_BLOCKS_VILLA_SYNC_HOOK );
+
+	if ( $event && 'hourly' !== $event->schedule ) {
+		wp_clear_scheduled_hook( GUTENBERG_LAB_BLOCKS_VILLA_SYNC_HOOK );
+		$event = false;
+	}
+
+	if ( ! $event ) {
+		wp_schedule_event( time() + 5 * MINUTE_IN_SECONDS, 'hourly', GUTENBERG_LAB_BLOCKS_VILLA_SYNC_HOOK );
 	}
 }
 add_action( 'init', 'gutenberg_lab_blocks_schedule_villa_availability_sync' );
@@ -1028,6 +1026,11 @@ function gutenberg_lab_blocks_render_villa_availability_meta_box( $post ) {
 		<p>
 			<?php esc_html_e( 'Add any Airbnb, Vrbo, or bespoke iCal links for this villa. Manual blocks are useful for owner stays or private holds.', 'gutenberg-lab-blocks' ); ?>
 		</p>
+
+		<?php
+		// The outgoing link sits first: it is what the team copies most often.
+		gutenberg_lab_blocks_render_villa_calendar_export_panel( $post );
+		?>
 
 		<h3><?php esc_html_e( 'iCal feeds', 'gutenberg-lab-blocks' ); ?></h3>
 		<table class="widefat striped" data-gblb-availability-table="feeds">
