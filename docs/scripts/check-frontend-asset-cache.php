@@ -12,7 +12,7 @@ if ( ! defined( 'WP_CLI' ) || ! WP_CLI ) {
 
 $site = untrailingslashit( home_url() );
 $host = wp_parse_url( $site, PHP_URL_HOST );
-if ( 'https://barbadosescapes.com/staging' !== $site && ! str_ends_with( (string) $host, '.ddev.site' ) ) {
+if ( 'https://staging.barbadosescapes.com' !== $site && ! str_ends_with( (string) $host, '.ddev.site' ) ) {
 	WP_CLI::error( 'The cache-clear regression is limited to staging or DDEV.' );
 }
 
