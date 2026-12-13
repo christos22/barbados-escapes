@@ -207,6 +207,12 @@
 		--media-panel-overlay-stop-shift: 10%;
 	}
 
+	// Room for a longer 6XL hero line, e.g. "Found by what matters most." (~59rem at 72px).
+	&.media-panel--content-width-xl {
+		--media-panel-content-width: 64rem;
+		--media-panel-overlay-stop-shift: 14%;
+	}
+
 	&.media-panel--curtain-parallax {
 		position: sticky;
 		top: 0;

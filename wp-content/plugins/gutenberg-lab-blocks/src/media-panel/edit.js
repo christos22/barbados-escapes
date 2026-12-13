@@ -60,6 +60,8 @@ const CONTENT_WIDTH_OPTIONS = [
 	{ label: 'Small', value: 'sm' },
 	{ label: 'Medium', value: 'md' },
 	{ label: 'Large', value: 'lg' },
+	// For longer hero titles that must stay on one line on desktop.
+	{ label: 'Extra Large', value: 'xl' },
 ];
 
 const ACCENT_BORDER_OPTIONS = [

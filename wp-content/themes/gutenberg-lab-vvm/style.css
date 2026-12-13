@@ -839,6 +839,18 @@ body .wp-site-blocks .wp-block-gutenberg-lab-blocks-split-content.split-content-
 	margin-inline: 0 !important;
 }
 
+/*
+ * Full width split-content in page content: bleed with the same gutter math as
+ * every other alignfull block instead of vw. With `scrollbar-gutter: stable`,
+ * current Chromium already excludes the scrollbar from 100vw, so the vw rule
+ * above subtracts it twice and leaves a thin inset on both sides.
+ */
+body .wp-site-blocks .wp-block-post-content > .wp-block-gutenberg-lab-blocks-split-content.alignfull.split-content--edge {
+	inline-size: auto !important;
+	max-inline-size: none !important;
+	margin-inline: calc(var(--wp--custom--layout--gutter-current) * -1) !important;
+}
+
 .wp-site-blocks > .wp-block-template-part,
 .wp-site-blocks > .wp-block-template-part > .vvm-header {
 	margin-block-end: 0;

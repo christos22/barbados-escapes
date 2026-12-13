@@ -33,6 +33,8 @@ const LAYOUT_STYLE_OPTIONS = [
 	{ label: __( 'Split', 'gutenberg-lab-blocks' ), value: 'split' },
 	{ label: __( 'Overlay', 'gutenberg-lab-blocks' ), value: 'overlay' },
 	{ label: __( 'Overlap Card', 'gutenberg-lab-blocks' ), value: 'overlap' },
+	// Matches the Experiences page feature section (gold rule, white panel).
+	{ label: __( 'Feature Panel', 'gutenberg-lab-blocks' ), value: 'feature' },
 ];
 
 const MOBILE_POSITION_OPTIONS = [
@@ -615,6 +617,14 @@ export default function Edit( { attributes, setAttributes } ) {
 						<p className="split-content__control-help">
 							{ __(
 								'Overlay mode uses full-width media and places a translucent content panel on top. Desktop position controls which side the panel sits on.',
+								'gutenberg-lab-blocks'
+							) }
+						</p>
+					) }
+					{ 'feature' === layoutStyle && (
+						<p className="split-content__control-help">
+							{ __(
+								'Feature Panel matches the Experiences page: gold top line, large photo and a white text panel. Use Media Position - Desktop to put the photo on the left or right.',
 								'gutenberg-lab-blocks'
 							) }
 						</p>
