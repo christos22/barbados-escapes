@@ -3631,6 +3631,15 @@ body.vvm-has-hero-header:has(.vvm-villa-gallery-hero__stage .is-active > .vvm-vi
 	outline-offset: -2px;
 }
 
+/* "Coming soon" menu items (class is-coming-soon, no URL) are labels, not
+   links, so they keep the resting look on hover instead of the link highlight. */
+.vvm-header .wp-block-navigation__responsive-container .wp-block-navigation-item.is-coming-soon > .wp-block-navigation-item__content,
+.vvm-header .wp-block-navigation__responsive-container .wp-block-navigation-item.is-coming-soon > .wp-block-navigation-item__content:hover {
+	color: var(--wp--preset--color--dark-green, #1e3d2f);
+	background: transparent;
+	cursor: default;
+}
+
 .vvm-header .wp-block-navigation__responsive-container .wp-block-navigation-item.current-menu-item > .wp-block-navigation-item__content,
 .vvm-header .wp-block-navigation__responsive-container .wp-block-navigation-item.current-menu-ancestor > .wp-block-navigation-item__content,
 .vvm-header .wp-block-navigation__responsive-container .wp-block-navigation-item.current-page-parent > .wp-block-navigation-item__content {
