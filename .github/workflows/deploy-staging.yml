@@ -19,7 +19,7 @@ jobs:
     timeout-minutes: 15
     environment:
       name: staging
-      url: https://barbadosescapes.com/staging/
+      url: https://staging.barbadosescapes.com/
     steps:
       - name: Deploy and verify selected commit via OpenSSH
         env:
@@ -60,7 +60,7 @@ jobs:
           readonly EXPECTED_REMOTE='https://github.com/christos22/barbados-escapes.git'
           readonly REPOPATH='/var/www/barbadosescapes.com-staging/private/repo'
           readonly WORDPRESSPATH='/var/www/barbadosescapes.com-staging/public/staging'
-          readonly EXPECTED_URL='https://barbadosescapes.com/staging'
+          readonly EXPECTED_URL='https://staging.barbadosescapes.com'
           readonly EXPECTED_PREFIX='vvm_'
           readonly THEME_SLUG='gutenberg-lab-vvm'
           readonly PLUGIN_SLUG='gutenberg-lab-blocks'

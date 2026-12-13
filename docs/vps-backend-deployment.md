@@ -40,10 +40,19 @@ Production:
 
 Staging:
 
-- URL: `https://barbadosescapes.com/staging/` (password protected)
-- WordPress path: `/var/www/barbadosescapes.com-staging/public/staging`
+- URL: `https://staging.barbadosescapes.com/` (password protected, sent with
+  `X-Robots-Tag: noindex`)
+- WordPress path: `/var/www/barbadosescapes.com-staging/public/staging` (the
+  Nginx docroot of the subdomain; the folder name predates the subdomain)
 - Server checkout: `/var/www/barbadosescapes.com-staging/private/repo` (detached at the deployed commit)
 - Table prefix: `vvm_`
+- Nginx: `/etc/nginx/sites-available/staging.barbadosescapes.com`. The
+  Cloudflare origin certificate covers `*.barbadosescapes.com`.
+- The old address `https://barbadosescapes.com/staging/...` 301-redirects to
+  the same path on the subdomain (moved 2026-12-13).
+- Branches cut before that move still check the old URL in
+  `deploy-staging.yml` and stop before copying anything. Rebase them on `main`
+  before deploying them to staging.
 
 ## Users And Permissions
 
