@@ -1,0 +1,30 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "gutenberg-lab-blocks/faq-item",
+  "version": "0.1.0",
+  "title": "FAQ item",
+  "category": "design",
+  "icon": "editor-help",
+  "description": "One question and its answer.",
+  "parent": [
+    "gutenberg-lab-blocks/faq"
+  ],
+  "attributes": {
+    "question": {
+      "type": "string",
+      "default": ""
+    },
+    "answer": {
+      "type": "string",
+      "default": ""
+    }
+  },
+  "supports": {
+    "html": false,
+    "reusable": false
+  },
+  "textdomain": "gutenberg-lab-blocks",
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

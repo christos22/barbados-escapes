@@ -1,0 +1,22 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "gutenberg-lab-blocks/faq",
+	"version": "0.1.0",
+	"title": "FAQ (Good to know)",
+	"category": "design",
+	"icon": "editor-help",
+	"description": "Questions and answers that open and close. The page's FAQ schema for Google is built from them automatically.",
+	"keywords": [ "faq", "questions", "good to know", "accordion" ],
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"spacing": {
+			"margin": [ "top", "bottom" ]
+		}
+	},
+	"textdomain": "gutenberg-lab-blocks",
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php"
+}

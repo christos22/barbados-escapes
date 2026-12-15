@@ -33,11 +33,24 @@ const TEMPLATE = [
 const COLUMN_OPTIONS = [
 	{ label: __( '2 columns', 'gutenberg-lab-blocks' ), value: '2' },
 	{ label: __( '3 columns', 'gutenberg-lab-blocks' ), value: '3' },
+	{ label: __( '4 columns', 'gutenberg-lab-blocks' ), value: '4' },
 ];
 
 const CONTENT_SOURCE_OPTIONS = [
 	{ label: __( 'Manual cards', 'gutenberg-lab-blocks' ), value: 'manual' },
 	{ label: __( 'Villa posts', 'gutenberg-lab-blocks' ), value: 'villas' },
+	{ label: __( 'Villas by tag', 'gutenberg-lab-blocks' ), value: 'villa-tag' },
+];
+
+const VILLA_ORDER_OPTIONS = [
+	{ label: __( 'Price, highest first', 'gutenberg-lab-blocks' ), value: 'price-desc' },
+	{ label: __( 'Price, lowest first', 'gutenberg-lab-blocks' ), value: 'price-asc' },
+	{ label: __( 'Name, A to Z', 'gutenberg-lab-blocks' ), value: 'title' },
+];
+
+// PHP passes the taxonomies a landing page may filter by (includes/landing-pages.php).
+const VILLA_TAXONOMY_OPTIONS = window.gutenbergLabLanding?.villaTaxonomies ?? [
+	{ label: __( 'Villa Tags', 'gutenberg-lab-blocks' ), value: 'villa_tag' },
 ];
 
 const VILLA_PRESENTATION_OPTIONS = [
@@ -113,6 +126,9 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 	const {
 		contentSource,
 		selectedVillaIds = [],
+		villaTaxonomy = 'villa_tag',
+		villaTerm = '',
+		villaOrder = 'price-desc',
 		villaPresentation,
 		showVillaDescription = true,
 		showVillaDetails = true,
@@ -125,6 +141,7 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 	} = attributes;
 	const isVillaCinematicStyle =
 		'villas' === contentSource && 'cinematic' === villaPresentation;
+	const isVillaTagSource = 'villa-tag' === contentSource;
 	const presentationHelp = {
 		cinematic: __(
 			'Uses the premium square editorial card layout from the mock.',
@@ -177,16 +194,42 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 		( option ) =>
 			! sanitizedSelectedVillaIds.includes( Number( option.value ) )
 	);
+	// Terms of the chosen taxonomy, for the "Villas by tag" picker.
+	const villaTerms = useSelect(
+		( select ) =>
+			isVillaTagSource
+				? select( 'core' ).getEntityRecords( 'taxonomy', villaTaxonomy, {
+						per_page: -1,
+						orderby: 'name',
+						order: 'asc',
+						hide_empty: false,
+						_fields: 'id,name,slug,count',
+				  } )
+				: null,
+		[ isVillaTagSource, villaTaxonomy ]
+	);
+	const villaTermOptions = [
+		{ label: __( 'Choose…', 'gutenberg-lab-blocks' ), value: '' },
+		...( villaTerms ?? [] ).map( ( term ) => ( {
+			label: `${ decodeEntities( term.name ) } (${ term.count })`,
+			value: term.slug,
+		} ) ),
+	];
+	const selectedVillaTerm = ( villaTerms ?? [] ).find(
+		( term ) => term.slug === villaTerm
+	);
 	const manualCardCount = useSelect(
 		( select ) =>
 			select( 'core/block-editor' ).getBlock( clientId )?.innerBlocks
 				?.length ?? 0,
 		[ clientId ]
 	);
-	const cardCount =
-		'villas' === contentSource
-			? sanitizedSelectedVillaIds.length
-			: manualCardCount;
+	let cardCount = manualCardCount;
+	if ( 'villas' === contentSource ) {
+		cardCount = sanitizedSelectedVillaIds.length;
+	} else if ( isVillaTagSource ) {
+		cardCount = selectedVillaTerm?.count ?? 0;
+	}
 	const willUseCarousel =
 		! isVillaCinematicStyle &&
 		enableCarousel &&
@@ -281,7 +324,12 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 							setAttributes( { contentSource: value } )
 						}
 						help={
-							'villas' === contentSource
+							isVillaTagSource
+								? __(
+										'Shows every villa with the tag chosen below, using the same card as the villa search.',
+										'gutenberg-lab-blocks'
+								  )
+								: 'villas' === contentSource
 								? __(
 										'Villa mode renders only the villa posts selected below.',
 										'gutenberg-lab-blocks'
@@ -293,6 +341,57 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 						}
 					/>
 
+					{ isVillaTagSource ? (
+						<>
+							<SelectControl
+								label={ __( 'Tag list', 'gutenberg-lab-blocks' ) }
+								value={ villaTaxonomy }
+								options={ VILLA_TAXONOMY_OPTIONS }
+								onChange={ ( value ) =>
+									setAttributes( {
+										villaTaxonomy: value,
+										villaTerm: '',
+									} )
+								}
+								help={ __(
+									'Villa Tags are private and only feed landing pages. Collections and Locations are the ones used in search.',
+									'gutenberg-lab-blocks'
+								) }
+							/>
+							<SelectControl
+								label={ __( 'Tag', 'gutenberg-lab-blocks' ) }
+								value={ villaTerm }
+								options={ villaTermOptions }
+								onChange={ ( value ) =>
+									setAttributes( { villaTerm: value } )
+								}
+								help={ __(
+									'Every published villa with this tag appears, including villas tagged later.',
+									'gutenberg-lab-blocks'
+								) }
+							/>
+							<SelectControl
+								label={ __( 'Order', 'gutenberg-lab-blocks' ) }
+								value={ villaOrder }
+								options={ VILLA_ORDER_OPTIONS }
+								onChange={ ( value ) =>
+									setAttributes( { villaOrder: value } )
+								}
+							/>
+							<ToggleControl
+								label={ __(
+									'Show villa description',
+									'gutenberg-lab-blocks'
+								) }
+								checked={ showVillaDescription }
+								onChange={ ( value ) =>
+									setAttributes( {
+										showVillaDescription: value,
+									} )
+								}
+							/>
+						</>
+					) : null }
 					{ 'villas' === contentSource ? (
 						<>
 							<ComboboxControl
@@ -578,7 +677,7 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 			</InspectorControls>
 
 			<section { ...blockProps }>
-				{ 'villas' === contentSource ? (
+				{ 'villas' === contentSource || isVillaTagSource ? (
 					<div className="vvm-card-grid__dynamic-preview">
 						<ServerSideRender
 							block="gutenberg-lab-blocks/card-grid"

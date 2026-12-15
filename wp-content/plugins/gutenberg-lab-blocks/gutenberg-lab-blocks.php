@@ -34,6 +34,7 @@ require_once __DIR__ . '/includes/villa-search-results.php';
 require_once __DIR__ . '/includes/villa-importer.php';
 require_once __DIR__ . '/includes/mcp-abilities.php';
 require_once __DIR__ . '/includes/block-visibility.php';
+require_once __DIR__ . '/includes/landing-pages.php';
 
 /**
  * Registers rewrite-dependent content types before flushing plugin rules.
@@ -475,6 +476,9 @@ function gutenberg_lab_blocks_register_blocks() {
 	register_block_type( __DIR__ . '/build/card-carousel-slide' );
 	register_block_type( __DIR__ . '/build/card-grid' );
 	register_block_type( __DIR__ . '/build/card-grid-card' );
+	register_block_type( __DIR__ . '/build/faq' );
+	register_block_type( __DIR__ . '/build/faq-item' );
+	register_block_type( __DIR__ . '/build/landing-form' );
 	register_block_type( __DIR__ . '/build/stack-tabs' );
 	register_block_type( __DIR__ . '/build/stack-tab' );
 	register_block_type( __DIR__ . '/build/stack-tab-item' );
