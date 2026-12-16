@@ -21,11 +21,22 @@ jobs:
       name: staging
       url: https://staging.barbadosescapes.com/
     steps:
+      # The VPS only accepts the deploy key over Tailscale, so join the
+      # tailnet as an ephemeral tagged node for the length of this job.
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+          ping: 100.106.214.6
+
       - name: Deploy and verify selected commit via OpenSSH
         env:
           GITHUB_SHA: ${{ github.sha }}
-          # Self-managed VPS (moved from InMotion shared hosting in December 2026).
-          SSH_HOST: 198.46.83.25
+          # Self-managed VPS (moved from InMotion shared hosting in December 2026),
+          # reached over its Tailscale IP. The public IP refuses the deploy key.
+          SSH_HOST: 100.106.214.6
           SSH_PORT: 22
           # Pinned server host key (SHA256:jAatMS+oskizzuGZIfFxwd18DHrZVJwoXyBx9o787Po).
           SSH_HOST_KEY: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDG5dyKzdUzIlIE4Qd/Y1bvbosGat5oXXw7FrnfYqZVZ
