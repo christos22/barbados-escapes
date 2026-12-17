@@ -11,8 +11,8 @@
  * team's later edits in Contact > Contact Forms are never overwritten. Pass
  * "update" with "apply" to rewrite the fields of existing forms on purpose.
  *
- * Mail goes to the site admin email by default. Change the recipient in each
- * form's Mail tab if enquiries should go elsewhere.
+ * Retreat enquiries go to Natalie (natalie@barbadosescapes.com). The other
+ * forms mail the site admin email. Change a recipient in the form's Mail tab.
  *
  * @package GutenbergLabBlocks
  */
@@ -86,8 +86,9 @@ $forms = array(
 	// The retreats page form: the trade form plus Natalie's extra fields
 	// (Retreats landing page doc, section 9), in her order.
 	'retreat-enquiry'        => array(
-		'title'   => 'Retreats: plan your retreat',
-		'subject' => 'Retreat enquiry from [your-name]',
+		'title'     => 'Retreats: plan your retreat',
+		'subject'   => 'Retreat enquiry from [your-name]',
+		'recipient' => 'natalie@barbadosescapes.com',
 		'fields'  => $common_start
 			. $field( 'Company or retreat name', '[text company autocomplete:organization]' )
 			. $email . $phone
@@ -125,6 +126,9 @@ foreach ( $forms as $slug => $form ) {
 
 	$mail            = $contact_form->prop( 'mail' );
 	$mail['subject'] = $form['subject'];
+	if ( ! empty( $form['recipient'] ) ) {
+		$mail['recipient'] = $form['recipient'];
+	}
 	// One line per field, in form order, read from the labels above.
 	preg_match_all( '/<label>(.*?)\n\s*\[\w+\*? ([\w-]+)/', $form['fields'], $pairs, PREG_SET_ORDER );
 	$lines = array_map(
