@@ -26,7 +26,11 @@ Every section can be hidden with the existing "Hide this block" toggle.
 - [x] Who receives retreat enquiries: natalie@barbadosescapes.com (Christos,
       17 Dec). The retreat form is set up with it; the guest, trade and owner
       forms still mail the site admin email.
-- [ ] Photos (9, file names and alt text in the Google Doc photo list).
+- [x] Photos: Natalie's 9 photos (Drive folder, 17 Dec) are in
+      `retreats-photos/` and the page script imports them with her titles and
+      alt text. She may replace the taxi (Transfers) photo: swap it in the
+      editor, or replace the file and re-run with `content`.
+- [x] Villas (17 Dec): Seascape added, "Kaiso" on its own removed.
 
 ## Release steps
 
@@ -43,18 +47,23 @@ unless you add `apply`.
    wp eval-file $T/landing-pages/setup-retreats-page.php apply
    ```
 
-   The page is created as a **draft**. Add the photos in the editor (hero,
-   3 feature blocks, 4 tiles, Natalie's portrait), then publish.
-3. **Footer link**, once the page is published:
+   The page is created as a **draft**, with the photos in place. Review it,
+   then publish. On an environment where the page already exists, add
+   `content` to the apply run to rebuild it with the photos (a revision keeps
+   the old version).
+3. **Footer links**, once the page is published. Retreats, plus Collections,
+   which Christos promised Natalie for the footer Explore menu (16 Dec):
 
    ```bash
    wp eval-file $T/navigation/add-footer-link.php Retreats barbados-retreat-villas          # dry run
    wp eval-file $T/navigation/add-footer-link.php Retreats barbados-retreat-villas apply
+   wp eval-file $T/navigation/add-footer-link.php Collections collections apply
    ```
 
 4. **Cloudflare.** The footer is on every page: purge everything.
-5. **Verify logged out**, desktop and phone: slider shows the six villas, price
-   high to low; FAQ opens; a test enquiry arrives; footer shows Retreats;
+5. **Verify logged out**, desktop and phone: slider shows the six villas (Kaiso and
+   Kai, Seastar House, Monkey Hill, Ocean Heights, Tara House, Seascape), price
+   high to low, and no "Kaiso" on its own; FAQ opens; a test enquiry arrives; footer shows Retreats and Collections;
    Retreats is not on /collections/ or in the /villas/ filter; page source has
    the SEO title, description and an `FAQPage` node.
 
@@ -62,7 +71,8 @@ unless you add `apply`.
 
 - Page: set it to draft. Its revisions keep earlier content.
 - Footer menu: the old menu is in `_footer_menu_backup` meta on the menu post.
-- Tags and forms: the scripts never delete anything or remove existing tags.
+- Tags and forms: the scripts never delete anything. The only tag they remove
+  is Retreats from a villa titled exactly "Kaiso".
 
 ## Making the next landing page
 

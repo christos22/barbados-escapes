@@ -8,15 +8,18 @@
  * Gutenberg content: editors change, reorder or hide sections in the editor.
  *
  * Content array keys (each section is optional; leave one out to skip it):
- *   hero        headline, subline, button_label, button_anchor
+ *   hero        headline, subline, button_label, button_anchor, image
  *   intro       paragraphs[]
- *   features    [ heading, paragraphs[] ]...
+ *   features    [ heading, paragraphs[], image ]...
  *   villas      heading, line, taxonomy, term, order
- *   experiences heading, tiles[ title, text ], line
+ *   experiences heading, tiles[ title, text, image ], line
  *   quote       headline, quote, name
- *   team        heading, paragraphs[]
+ *   team        heading, paragraphs[], image
  *   faq         heading, items[ question, answer ]
  *   form        anchor, heading, line, form_slug
+ *
+ * "image" is optional everywhere: array( 'id' => attachment ID, 'url' => ...,
+ * 'alt' => ... ). Without it the section's photo is picked in the editor.
  *
  * @package GutenbergLabBlocks
  */
@@ -160,6 +163,25 @@ function gutenberg_lab_blocks_landing_paragraphs( $paragraphs, $align = '' ) {
 }
 
 /**
+ * Maps an optional section image to the imageId / imageUrl / imageAlt
+ * attributes that Media Panel, Split Content and Card Grid Card all share.
+ *
+ * @param array<string, mixed>|null $image id, url, alt.
+ * @return array<string, mixed>
+ */
+function gutenberg_lab_blocks_landing_image_attrs( $image ) {
+	if ( empty( $image['url'] ) ) {
+		return array();
+	}
+
+	return array(
+		'imageId'  => (int) ( $image['id'] ?? 0 ),
+		'imageUrl' => (string) $image['url'],
+		'imageAlt' => (string) ( $image['alt'] ?? '' ),
+	);
+}
+
+/**
  * Builds the full page markup.
  *
  * @param array<string, mixed> $content See the file header.
@@ -200,7 +222,7 @@ function gutenberg_lab_blocks_get_landing_page_markup( $content ) {
 				'containerHeight' => 'large',
 				'contentPosition' => 'bottom-left',
 				'contentWidth'    => 'lg',
-			),
+			) + gutenberg_lab_blocks_landing_image_attrs( $hero['image'] ?? null ),
 			$inner
 		);
 	}
@@ -238,7 +260,7 @@ function gutenberg_lab_blocks_get_landing_page_markup( $content ) {
 					'mediaPositionDesktop' => 0 === $index % 2 ? 'left' : 'right',
 					'mediaOnEdge'          => false,
 					'sectionHeight'        => 'small',
-				),
+				) + gutenberg_lab_blocks_landing_image_attrs( $feature['image'] ?? null ),
 				$inner
 			);
 		}
@@ -275,10 +297,16 @@ function gutenberg_lab_blocks_get_landing_page_markup( $content ) {
 
 		foreach ( $experiences['tiles'] as $tile ) {
 			$card_inner = gutenberg_lab_blocks_landing_heading( $tile['title'], 3 ) . gutenberg_lab_blocks_landing_paragraph( esc_html( $tile['text'] ) );
-			$cards     .= gutenberg_lab_blocks_landing_block(
+			$card_attrs = gutenberg_lab_blocks_landing_image_attrs( $tile['image'] ?? null );
+			// The card's save() writes the <img> into post content, so the saved
+			// HTML must carry it too or the editor flags the block as invalid.
+			$card_img = $card_attrs
+				? sprintf( '<img class="vvm-card-grid__card-image" src="%1$s" alt="%2$s"/>', esc_url( $card_attrs['imageUrl'] ), esc_attr( $card_attrs['imageAlt'] ) )
+				: '';
+			$cards .= gutenberg_lab_blocks_landing_block(
 				'gutenberg-lab-blocks/card-grid-card',
-				array(),
-				'<article class="wp-block-gutenberg-lab-blocks-card-grid-card vvm-card-grid__card"><div class="vvm-card-grid__card-media"></div><div class="vvm-card-grid__card-content">' . $card_inner . '</div></article>'
+				$card_attrs,
+				'<article class="wp-block-gutenberg-lab-blocks-card-grid-card vvm-card-grid__card"><div class="vvm-card-grid__card-media">' . $card_img . '</div><div class="vvm-card-grid__card-content">' . $card_inner . '</div></article>'
 			);
 		}
 
@@ -352,7 +380,7 @@ function gutenberg_lab_blocks_get_landing_page_markup( $content ) {
 					'mediaWidth'           => '25',
 					'mediaOnEdge'          => false,
 					'sectionHeight'        => 'small',
-				),
+				) + gutenberg_lab_blocks_landing_image_attrs( $team['image'] ?? null ),
 				$inner
 			),
 			array(

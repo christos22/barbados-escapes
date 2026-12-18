@@ -8,13 +8,16 @@
  * What it does (safe to re-run):
  * 1. Creates the "Retreats" villa tag and adds it to the launch villas. It only
  *    adds the tag; it never removes tags the team added or changes villa content.
- * 2. Creates the page /barbados-retreat-villas as a draft from the page text in
- *    "Retreats landing page final" (Google Doc), with its SEO title and meta
- *    description. If the page already exists its content is left alone, so
+ *    Villas Natalie took off the list are untagged (exact name match only).
+ * 2. Imports Natalie's photos from retreats-photos/ into the Media Library,
+ *    with her titles and alt text. Each photo is imported once; re-runs reuse it.
+ * 3. Creates the page /barbados-retreat-villas as a draft from the page text in
+ *    "Retreats landing page final" (Google Doc), with the photos, SEO title and
+ *    meta description. If the page already exists its content is left alone, so
  *    editor changes survive; pass "content" with "apply" to rebuild it.
  *
  * Run tools/landing-pages/setup-forms.php first so the retreat-enquiry form
- * exists. Photos are added in the editor when Natalie sends them.
+ * exists.
  *
  * @package GutenbergLabBlocks
  */
@@ -31,10 +34,26 @@ $prefix          = $apply ? '' : '[dry run] ';
 $tag_slug  = 'retreats';
 $page_slug = 'barbados-retreat-villas';
 
-// Launch villas from Natalie's email, by name as she wrote them. The slider
+// Launch villas from Natalie's emails, by name as she wrote them. The slider
 // sorts them by price, so the order here does not matter. Check the dry run's
 // "matched" lines: each name must point at the right villa.
-$launch_villas = array( 'Kaiso and Kai', 'Kaiso', 'Seastar House', 'Monkey Hill', 'Ocean Heights', 'Tara House' );
+// 17 Dec: Seascape added, "Kaiso" on its own removed (Kaiso and Kai stays).
+$launch_villas  = array( 'Kaiso and Kai', 'Seastar House', 'Monkey Hill', 'Ocean Heights', 'Tara House', 'Seascape' );
+$removed_villas = array( 'Kaiso' );
+
+// Natalie's photo list: file in retreats-photos/ => title and alt text.
+// Hero alt text describes the photo she sent (pool edge, not mats on a deck).
+$photos = array(
+	'hero'     => array( 'barbados-retreat-villa-yoga-deck.jpg', 'Barbados Retreat Villa Yoga Deck', 'Two guests relaxing at the edge of a private villa pool' ),
+	'feature1' => array( 'barbados-retreat-villa-group-practice-space.jpg', 'Barbados Retreat Villa Group Practice Space', 'Space for a group practice at a Barbados villa' ),
+	'feature2' => array( 'barbados-retreat-villa-group-dining.jpg', 'Barbados Retreat Villa Group Dining', 'Outdoor dining table set for a retreat group in Barbados' ),
+	'feature3' => array( 'barbados-retreat-villa-viewing.jpg', 'Barbados Retreat Villa Viewing', 'Retreat organiser viewing a villa in Barbados' ),
+	'teachers' => array( 'barbados-retreat-teacher.jpg', 'Barbados Retreat Teacher', 'Teacher leading a class at a Barbados villa' ),
+	'chefs'    => array( 'barbados-retreat-private-chef.jpg', 'Barbados Retreat Private Chef', 'Private chef preparing a meal for a retreat group in Barbados' ),
+	'transfer' => array( 'barbados-retreat-airport-transfer.jpg', 'Barbados Retreat Airport Transfer', 'Driver meeting retreat guests in Barbados' ),
+	'island'   => array( 'barbados-retreat-island-experience.jpg', 'Barbados Retreat Island Experience', 'The Barbados coast on a free afternoon' ),
+	'team'     => array( 'natalie-heilling-barbados-escapes.jpg', 'Natalie Heilling Barbados Escapes', 'Natalie Heilling, founder of Barbados Escapes' ),
+);
 
 /**
  * Finds a villa by name: exact slug, then exact title, then a title that starts
@@ -111,9 +130,82 @@ foreach ( $launch_villas as $villa_name ) {
 	}
 }
 
-// 2. Page. Text is Natalie's, word for word, in the template's section order.
+// Exact title only: a prefix match on "Kaiso" would hit "Kaiso and Kai".
+foreach ( $removed_villas as $villa_name ) {
+	$removed = get_posts(
+		array(
+			'post_type'      => 'villa',
+			'post_status'    => 'any',
+			'posts_per_page' => -1,
+			'title'          => $villa_name,
+		)
+	);
+	foreach ( $removed as $villa ) {
+		if ( has_term( $tag_slug, 'villa_tag', $villa ) ) {
+			WP_CLI::log( "{$prefix}Untag {$villa->post_title} (#{$villa->ID}): off Natalie's list" );
+			if ( $apply ) {
+				wp_remove_object_terms( $villa->ID, $tag_slug, 'villa_tag' );
+			}
+		}
+	}
+}
+
+// 2. Photos. Matched on a meta key holding the file name, so re-runs reuse them.
+require_once ABSPATH . 'wp-admin/includes/file.php';
+require_once ABSPATH . 'wp-admin/includes/media.php';
+require_once ABSPATH . 'wp-admin/includes/image.php';
+
+$images = array();
+foreach ( $photos as $key => list( $file, $title, $alt ) ) {
+	$existing      = get_posts(
+		array(
+			'post_type'      => 'attachment',
+			'post_status'    => 'inherit',
+			'posts_per_page' => 1,
+			'fields'         => 'ids',
+			'meta_key'       => '_gutenberg_lab_landing_photo',
+			'meta_value'     => $file,
+		)
+	);
+	$attachment_id = $existing ? (int) $existing[0] : 0;
+
+	if ( $attachment_id ) {
+		WP_CLI::log( "Keep photo {$file} (#{$attachment_id})" );
+	} else {
+		WP_CLI::log( "{$prefix}Import photo {$file}" );
+		if ( $apply ) {
+			// Sideload moves the file it is given, so hand it a temp copy.
+			$tmp = wp_tempnam( $file );
+			copy( __DIR__ . '/retreats-photos/' . $file, $tmp );
+			$attachment_id = media_handle_sideload(
+				array(
+					'name'     => $file,
+					'tmp_name' => $tmp,
+				),
+				0,
+				$title
+			);
+			if ( is_wp_error( $attachment_id ) ) {
+				WP_CLI::error( "{$file}: " . $attachment_id->get_error_message() );
+			}
+			update_post_meta( $attachment_id, '_gutenberg_lab_landing_photo', $file );
+			update_post_meta( $attachment_id, '_wp_attachment_image_alt', $alt );
+		}
+	}
+
+	$images[ $key ] = $attachment_id
+		? array(
+			'id'  => $attachment_id,
+			'url' => wp_get_attachment_url( $attachment_id ),
+			'alt' => $alt,
+		)
+		: null;
+}
+
+// 3. Page. Text is Natalie's, word for word, in the template's section order.
 $content = array(
 	'hero'        => array(
+		'image'         => $images['hero'],
 		'headline'      => 'Private retreat villas in Barbados',
 		'subline'       => 'Room for the whole group to practise, quiet spaces for individual time, and someone on the island looking after everything else.',
 		'button_label'  => 'Plan your retreat',
@@ -127,14 +219,17 @@ $content = array(
 	),
 	'features'    => array(
 		array(
+			'image'      => $images['feature1'],
 			'heading'    => 'The whole villa is yours',
 			'paragraphs' => array( 'Your group has the house, garden and pool to itself, with no other guests sharing the space. Every villa we recommend has an open area where everyone can practise together and bedrooms with room to rest between sessions. Some have a separate cottage for a teacher who needs space of their own.' ),
 		),
 		array(
+			'image'      => $images['feature2'],
 			'heading'    => 'We look after the island. You look after the group.',
 			'paragraphs' => array( 'Guests land on different flights, eat in different ways and want different things from their afternoon off. We arrange airport pickups, a chef who plans menus around every diet in the group, and outings across the island. If anything goes wrong during the week, you call us, not a booking line overseas.' ),
 		),
 		array(
+			'image'      => $images['feature3'],
 			'heading'    => 'See it before you book it',
 			'paragraphs' => array( 'Most retreats sell months before anyone travels, so you need to be sure of the space. We will walk you round in person or on a live video call, and measure the practice area for you.' ),
 		),
@@ -150,18 +245,22 @@ $content = array(
 		'heading' => 'Add to your programme',
 		'tiles'   => array(
 			array(
+				'image' => $images['teachers'],
 				'title' => 'Teachers and practitioners',
 				'text'  => 'Experienced local practitioners to add to your programme.',
 			),
 			array(
+				'image' => $images['chefs'],
 				'title' => 'Private chefs',
 				'text'  => 'Menus planned around your group and every diet in it.',
 			),
 			array(
+				'image' => $images['transfer'],
 				'title' => 'Transfers',
 				'text'  => 'Airport pickups for every guest, whatever their flight.',
 			),
 			array(
+				'image' => $images['island'],
 				'title' => 'Island experiences',
 				'text'  => 'Time away from the villa, arranged for your group.',
 			),
@@ -174,6 +273,7 @@ $content = array(
 		'name'     => 'April S, Pilates and fitness retreat',
 	),
 	'team'        => array(
+		'image'      => $images['team'],
 		'heading'    => 'Who you’ll work with',
 		'paragraphs' => array(
 			'Natalie Heilling founded Barbados Escapes after more than ten years living and working on the island. Before that, she spent twenty years in executive search, working out what people genuinely need. She is a certified life coach through Mindvalley and a Level 3 energy practitioner, certified through Love Healing, so she understands what a group needs from a retreat.',
@@ -271,4 +371,4 @@ if ( ! get_posts( array( 'post_type' => 'wpcf7_contact_form', 'name' => 'retreat
 	WP_CLI::warning( 'The retreat-enquiry form does not exist yet: run setup-forms.php apply.' );
 }
 
-WP_CLI::success( $apply ? 'Retreats page set up. Review the draft, add photos, then publish.' : 'Dry run finished. Run again with "apply" to write.' );
+WP_CLI::success( $apply ? 'Retreats page set up. Review the draft, then publish.' : 'Dry run finished. Run again with "apply" to write.' );
