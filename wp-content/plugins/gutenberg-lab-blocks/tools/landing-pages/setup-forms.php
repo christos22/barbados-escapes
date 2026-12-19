@@ -58,9 +58,12 @@ $dates        = $field( 'Preferred dates', '[text preferred-dates placeholder "O
 $guests       = $field( 'Number of guests', '[number guests min:1 max:60]' );
 $message      = $field( 'Anything else we should know', '[textarea your-message]', true );
 
-// Budget ranges for the retreats form. PLACEHOLDER until Natalie confirms the
-// ranges (her doc says "lowest starting at $[X]"): check before running on live.
-$retreat_budget_ranges = array( 'Under $250', '$250 to $500', '$500 to $750', '$750 and over' );
+// Budget ranges for the retreats form: per person per night, before tax.
+// Natalie's ranges, email of 17 Dec 2026. She may change them later.
+$retreat_budget_ranges = array( 'Under $200', '$200 to $400', '$400 to $750', '$750 to $1,250', '$1,250+', 'Not sure yet' );
+
+// Bedrooms dropdown on the retreats form (her mock-up of 17 Dec).
+$retreat_bedrooms = array( '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'More than 10' );
 
 $forms = array(
 	'landing-guest-enquiry'  => array(
@@ -93,8 +96,12 @@ $forms = array(
 			. $field( 'Company or retreat name', '[text company autocomplete:organization]' )
 			. $email . $phone
 			. $field( 'Type of retreat', '[select retreat-type "Yoga" "Wellness" "Workshop or company offsite" "Other"]' )
-			. $dates . $guests
-			. $field( 'Budget per person per night (USD)', '[select budget-per-night include_blank "' . implode( '" "', $retreat_budget_ranges ) . '"]' )
+			. $dates
+			// Natalie's mock-up of 17 Dec: guests (one per room) beside bedrooms.
+			. $field( 'Number of guests (one per room)', '[number guests min:1 max:60]' )
+			. $field( 'Number of bedrooms', '[select bedrooms include_blank "' . implode( '" "', $retreat_bedrooms ) . '"]' )
+			// A blank first option, so no range is sent unless the guest picks one.
+			. $field( 'Budget per person per night (USD, before tax)', '[select budget-per-night include_blank "' . implode( '" "', $retreat_budget_ranges ) . '"]' )
 			. $message . $submit( 'Send enquiry' ),
 	),
 );

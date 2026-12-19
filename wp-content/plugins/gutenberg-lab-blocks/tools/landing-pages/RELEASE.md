@@ -20,9 +20,10 @@ Every section can be hidden with the existing "Hide this block" toggle.
 
 ## Before live
 
-- [ ] Natalie's budget ranges for "Budget per person per night (USD)". The
-      script has placeholders: edit `$retreat_budget_ranges` in
-      `setup-forms.php`, or edit the form in Contact > Contact Forms after.
+- [x] Budget ranges (Natalie, 17 Dec): per person per night before tax, Under
+      $200 to $1,250+, plus "Not sure yet". The retreat form also gets a
+      "Number of bedrooms" dropdown. To change them later, edit the form in
+      Contact > Contact Forms.
 - [x] Who receives retreat enquiries: natalie@barbadosescapes.com (Christos,
       17 Dec). The retreat form is set up with it; the guest, trade and owner
       forms still mail the site admin email.
