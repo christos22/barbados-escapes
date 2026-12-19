@@ -39,13 +39,21 @@ if ( ! function_exists( 'gutenberg_lab_card_grid_resolve_block_gap_value' ) ) {
 	}
 }
 
-$content_source          = 'villas' === ( $attributes['contentSource'] ?? 'manual' ) ? 'villas' : 'manual';
+$content_source          = in_array( $attributes['contentSource'] ?? 'manual', array( 'villas', 'villa-tag' ), true )
+	? $attributes['contentSource']
+	: 'manual';
+// "Villas by tag" pulls every villa with one term, so pages update on their own
+// when the team tags a villa. It shares the villa branch below.
+$is_villa_tag_source     = 'villa-tag' === $content_source;
 $selected_villa_ids      = isset( $attributes['selectedVillaIds'] ) && is_array( $attributes['selectedVillaIds'] )
 	? array_values( array_unique( array_filter( array_map( 'absint', $attributes['selectedVillaIds'] ) ) ) )
 	: array();
 $villa_presentation      = $attributes['villaPresentation'] ?? 'cinematic';
 $columns                 = $attributes['columns'] ?? '2';
 $is_villa_cinematic      = 'villas' === $content_source && 'cinematic' === $villa_presentation;
+$villa_taxonomy          = sanitize_key( $attributes['villaTaxonomy'] ?? 'villa_tag' );
+$villa_term              = sanitize_title( $attributes['villaTerm'] ?? '' );
+$villa_order             = sanitize_key( $attributes['villaOrder'] ?? 'price-desc' );
 $show_villa_description  = ! array_key_exists( 'showVillaDescription', $attributes ) ||
 	! empty( $attributes['showVillaDescription'] );
 $show_villa_details      = ! array_key_exists( 'showVillaDetails', $attributes ) ||
@@ -57,7 +65,7 @@ $stretch_to_edges        = ! $is_villa_cinematic && ! empty( $attributes['stretc
 $media_ratio             = $attributes['mediaRatio'] ?? 'landscape';
 $block_gap               = $attributes['style']['spacing']['blockGap'] ?? '';
 
-$allowed_columns = array( '2', '3' );
+$allowed_columns = array( '2', '3', '4' );
 $allowed_villa_presentations = array(
 	'cinematic',
 	'standard',
@@ -100,35 +108,57 @@ if ( is_string( $block_gap ) && '' !== $block_gap ) {
 $card_markup = '';
 $card_count  = 0;
 
-if ( 'villas' === $content_source ) {
-	if ( ! empty( $selected_villa_ids ) ) {
-		$query_args = array(
-			'post_type'           => 'villa',
-			'post_status'         => 'publish',
-			'posts_per_page'      => count( $selected_villa_ids ),
-			'ignore_sticky_posts' => true,
-			'post__in'            => $selected_villa_ids,
-			'orderby'             => 'post__in',
-		);
+if ( 'manual' !== $content_source ) {
+	$villa_ids = $is_villa_tag_source
+		? gutenberg_lab_blocks_get_villa_ids_by_term( $villa_taxonomy, $villa_term, $villa_order )
+		: $selected_villa_ids;
 
+	if ( $is_villa_tag_source ) {
+		// The villa card facts and price styles live with the search results
+		// block; load its stylesheet(s) whatever handle WordPress gave them.
+		$results_block = WP_Block_Type_Registry::get_instance()->get_registered( 'gutenberg-lab-blocks/villa-search-results' );
+		foreach ( $results_block ? (array) $results_block->style_handles : array() as $style_handle ) {
+			wp_enqueue_style( $style_handle );
+		}
+	}
+
+	if ( ! empty( $villa_ids ) ) {
 		$villas_query = new WP_Query(
-			$query_args
+			array(
+				'post_type'           => 'villa',
+				'post_status'         => 'publish',
+				'posts_per_page'      => count( $villa_ids ),
+				'ignore_sticky_posts' => true,
+				'post__in'            => $villa_ids,
+				'orderby'             => 'post__in',
+			)
 		);
 
 		if ( $villas_query->have_posts() ) {
 			while ( $villas_query->have_posts() ) {
 				$villas_query->the_post();
+
+				// Tag-driven grids use the same card as the /villas/ results, so a
+				// landing page shows exactly what guests see in search.
 				$card_markup .= gutenberg_lab_blocks_render_villa_card(
 					get_the_ID(),
-					array(
-						'cta_label_override' => $is_villa_cinematic
-							? __( 'Enquire', 'gutenberg-lab-blocks' )
-							: '',
-						'presentation'       => $villa_presentation,
-						'show_description'   => $show_villa_description,
-						'show_details'       => $show_villa_details,
-						'show_price'         => $show_villa_price,
-					)
+					$is_villa_tag_source
+						? gutenberg_lab_blocks_get_listing_villa_card_args(
+							array(
+								'show_description' => $show_villa_description,
+								'show_details'     => $show_villa_details,
+								'show_price'       => $show_villa_price,
+							)
+						)
+						: array(
+							'cta_label_override' => $is_villa_cinematic
+								? __( 'Enquire', 'gutenberg-lab-blocks' )
+								: '',
+							'presentation'       => $villa_presentation,
+							'show_description'   => $show_villa_description,
+							'show_details'       => $show_villa_details,
+							'show_price'         => $show_villa_price,
+						)
 				);
 			}
 
@@ -150,7 +180,9 @@ if ( 'villas' === $content_source ) {
 
 		$card_markup = sprintf(
 			'<p class="vvm-card-grid__empty-state">%s</p>',
-			esc_html__( 'Select villa posts to populate this card grid.', 'gutenberg-lab-blocks' )
+			$is_villa_tag_source
+				? esc_html__( 'Choose a tag. Villas with that tag will appear here.', 'gutenberg-lab-blocks' )
+				: esc_html__( 'Select villa posts to populate this card grid.', 'gutenberg-lab-blocks' )
 		);
 	}
 } else {
@@ -178,6 +210,8 @@ $wrapper_attributes = get_block_wrapper_attributes(
 				$use_carousel ? 'vvm-card-grid--display-carousel' : 'vvm-card-grid--display-grid',
 				'vvm-card-grid--source-' . sanitize_html_class( $content_source ),
 				'villas' === $content_source ? 'vvm-card-grid--villa-presentation-' . sanitize_html_class( $villa_presentation ) : '',
+				// Tag grids reuse every style of the collection villa cards.
+				$is_villa_tag_source ? 'vvm-card-grid--source-villas vvm-card-grid--villa-presentation-collection' : '',
 				'vvm-card-grid--columns-' . sanitize_html_class( $columns ),
 				'vvm-card-grid--ratio-' . sanitize_html_class( $media_ratio ),
 			)

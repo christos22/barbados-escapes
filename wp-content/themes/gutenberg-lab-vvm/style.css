@@ -4216,3 +4216,189 @@ body.vvm-has-hero-header:has(.vvm-villa-gallery-hero__stage .is-active > .vvm-vi
 		);
 	}
 }
+
+/* ==========================================================================
+   Landing pages (master template, e.g. /barbados-retreat-villas/)
+   Sections are core groups with a vvm-landing-* class, built by the
+   "Landing page" pattern. Each one stays editable and can be hidden.
+   ========================================================================== */
+
+.vvm-landing-section {
+	padding-block: var(--wp--preset--spacing--section-md);
+}
+
+.vvm-landing-section > .wp-block-heading {
+	margin-block: 0 var(--wp--preset--spacing--sm);
+}
+
+.vvm-landing-section > p {
+	max-width: 760px;
+	margin-inline: auto;
+}
+
+/* Hero: keep the subline readable over the photo. */
+.vvm-landing-hero p {
+	max-width: 620px;
+}
+
+/* Intro: centred gold line, a larger serif opening line, then body text. */
+.vvm-landing-intro {
+	text-align: center;
+}
+
+.vvm-landing-intro .wp-block-separator.vvm-short-gold-divider {
+	margin-inline: auto !important;
+	margin-bottom: var(--wp--preset--spacing--md);
+}
+
+.vvm-landing-intro .vvm-landing-intro__lead {
+	font-family: var(--wp--preset--font-family--display-serif);
+	font-size: clamp(1.35rem, 1.1rem + 1vw, 1.85rem);
+	line-height: 1.4;
+	color: var(--wp--preset--color--dark-green);
+}
+
+/* Feature blocks: photo and text side by side, alternating, with a gap
+   between blocks. The gold line sits above each heading. */
+.vvm-landing-features {
+	padding-top: 0;
+}
+
+.vvm-landing-features > .split-content + .split-content {
+	margin-top: var(--wp--preset--spacing--section-sm);
+}
+
+.vvm-landing-feature .wp-block-separator.vvm-short-gold-divider {
+	width: 48px;
+	max-width: 48px;
+	margin-bottom: var(--wp--preset--spacing--sm);
+}
+
+.vvm-landing-feature .split-content__content-flow > .wp-block-heading {
+	margin-top: 0;
+}
+
+/* Villas by tag and the experience tiles share the section heading rhythm. */
+.vvm-landing-villas > .vvm-card-grid,
+.vvm-landing-experiences > .vvm-card-grid {
+	margin-top: var(--wp--preset--spacing--lg);
+}
+
+.vvm-landing-tiles .vvm-card-grid__card {
+	background: transparent;
+}
+
+.vvm-landing-tiles .vvm-card-grid__card-content {
+	padding-inline: 0;
+}
+
+.vvm-landing-note {
+	margin-top: var(--wp--preset--spacing--lg);
+	font-style: italic;
+}
+
+/* Testimonial: gold stars, serif headline line, quote, gold name. */
+.vvm-landing-quote {
+	text-align: center;
+}
+
+.vvm-landing-quote .vvm-landing-quote__stars {
+	margin-bottom: var(--wp--preset--spacing--xs);
+	color: var(--wp--preset--color--gold);
+	font-size: 1.1rem;
+	letter-spacing: 0.3em;
+}
+
+.vvm-landing-quote .vvm-landing-quote__name {
+	margin-top: var(--wp--preset--spacing--sm);
+	color: var(--wp--custom--brand--accessible-gold, #8a631d);
+	font-size: 0.875rem;
+	letter-spacing: 0.04em;
+}
+
+/* Who you'll work with: portrait and text on the dark green band. */
+.vvm-landing-team .split-content,
+.vvm-landing-team .split-content__content {
+	background: transparent;
+	color: inherit;
+}
+
+.vvm-landing-team :is(h2, h3, p) {
+	color: var(--wp--preset--color--light-gold);
+}
+
+/* Good to know. */
+.vvm-landing-faq > .wp-block-heading {
+	margin-bottom: var(--wp--preset--spacing--md);
+}
+
+.vvm-landing-faq .vvm-faq__question {
+	font-family: var(--wp--preset--font-family--refined-sans);
+	font-size: 1rem;
+}
+
+/* Enquiry form: the Contact page form, centred, with dropdowns styled. */
+.vvm-landing-form .vvm-landing-form-block {
+	max-width: 760px;
+	margin: var(--wp--preset--spacing--lg) auto 0;
+}
+
+.vvm-contact-form select {
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 48px;
+	padding: 0.75rem 2.5rem 0.75rem 0.875rem;
+	border: 1px solid rgb(30 61 47 / 35%);
+	border-radius: 0;
+	background: var(--wp--preset--color--ivory)
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231E3D2F' stroke-width='1.5'/%3E%3C/svg%3E")
+		no-repeat right 0.9rem center;
+	color: var(--wp--preset--color--dark-green);
+	font: inherit;
+	font-weight: 400;
+	appearance: none;
+}
+
+.vvm-contact-form select:focus-visible {
+	outline: 2px solid var(--wp--preset--color--dark-green);
+	outline-offset: 3px;
+}
+
+.vvm-landing-form .vvm-contact-form__actions {
+	text-align: center;
+}
+
+@media (max-width: 781px) {
+	/* Two tiles per row on phones keeps the short tiles from stacking tall. */
+	.vvm-landing-tiles .vvm-card-grid__items {
+		grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+	}
+}
+
+/* Four villa cards to a row are narrower than search results, so let the
+   price drop onto its own line instead of being cut off. */
+.vvm-card-grid--source-villa-tag .vvm-card-grid__card-facts--icons {
+	flex-wrap: wrap !important;
+	row-gap: 0.5rem;
+}
+
+.vvm-card-grid--source-villa-tag .vvm-card-grid__card-fact--price {
+	flex-basis: 100%;
+	margin-left: 0 !important;
+}
+
+.vvm-landing-faq .vvm-faq {
+	max-width: 760px;
+	margin-inline: auto !important;
+}
+
+.vvm-landing-team .split-content__content-flow > * + * {
+	margin-top: var(--wp--preset--spacing--sm);
+}
+
+@media (max-width: 781px) {
+	.vvm-landing-tiles .vvm-card-grid__card-content .wp-block-heading {
+		font-size: 1.3rem;
+		overflow-wrap: anywhere;
+	}
+}

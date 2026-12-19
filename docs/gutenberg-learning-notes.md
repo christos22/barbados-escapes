@@ -133,3 +133,10 @@ The existing `isCardInteractive: false` variant identifies bedroom preview rails
 Collections are `villa_collection` terms; their names are the public labels and their slugs stay stable for shared `/villas/?villa_collection=` links. Public order is not in code: Intuitive Custom Post Order swaps the frontend `orderby` for its drag-and-drop `term_order` on every taxonomy enabled in its settings (Areas and Collections). `tools/villa-search/setup-collections.php` and `tools/navigation/add-collections-menu-item.php` apply the term and menu changes per environment, dry run by default.
 
 The page is plain blocks (media-panel hero, then full-width Split Content sections), so editors change text, photos, links and photo side in the block sidebar. Sections after a curtain hero need an opaque native background and zero block margins, or the fixed hero shows through. With `scrollbar-gutter: stable`, current Chromium already excludes the scrollbar from `100vw`, so full-width blocks inside post content bleed with the gutter instead of `vw`. On phones the Split Content image is pinned to its auto-height frame so it covers the frame.
+
+## Landing pages (Dec 2026)
+
+- A starter pattern with `blockTypes: ['core/post-content']` and `postTypes: ['page']` appears in WordPress's "Choose a pattern" window for new pages. That is our "master template": no custom duplication code.
+- Attribute-only dynamic blocks (`faq-item`: `question`, `answer`, `save: () => null`) let PHP read the same text for both the HTML and the JSON-LD schema.
+- Store environment-independent references in block attributes (a CF7 form slug, a term slug), never database IDs, so pages can move between local, staging and live.
+- A block can borrow another block's stylesheet by enqueueing its `style_handles` from the block type registry during render.

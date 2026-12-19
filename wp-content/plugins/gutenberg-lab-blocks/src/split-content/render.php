@@ -196,7 +196,13 @@ $gallery_images = array_values(
 					?>
 				<?php else : ?>
 					<div class="split-content__media-placeholder">
-						<p><?php esc_html_e( 'Select a media item to complete this layout.', 'gutenberg-lab-blocks' ); ?></p>
+						<?php
+						// The hint is for editors only; visitors see a plain photo
+						// placeholder while a page waits for its photos.
+						if ( is_admin() || ( function_exists( 'wp_is_serving_rest_request' ) && wp_is_serving_rest_request() ) ) :
+							?>
+							<p><?php esc_html_e( 'Select a media item to complete this layout.', 'gutenberg-lab-blocks' ); ?></p>
+						<?php endif; ?>
 					</div>
 				<?php endif; ?>
 			</div>

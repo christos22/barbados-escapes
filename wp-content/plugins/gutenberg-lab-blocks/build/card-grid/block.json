@@ -2,11 +2,11 @@
   "$schema": "https://schemas.wp.org/trunk/block.json",
   "apiVersion": 3,
   "name": "gutenberg-lab-blocks/card-grid",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "title": "Card Grid",
   "category": "design",
   "icon": "screenoptions",
-  "description": "A card grid that can be authored manually or populated from villa posts.",
+  "description": "A card grid that can be authored manually, built from chosen villas, or filled with every villa that has a tag.",
   "keywords": [
     "cards",
     "grid",
@@ -24,6 +24,18 @@
       "items": {
         "type": "number"
       }
+    },
+    "villaTaxonomy": {
+      "type": "string",
+      "default": "villa_tag"
+    },
+    "villaTerm": {
+      "type": "string",
+      "default": ""
+    },
+    "villaOrder": {
+      "type": "string",
+      "default": "price-desc"
     },
     "villaPresentation": {
       "type": "string",
