@@ -155,6 +155,13 @@
 		object-fit: cover;
 	}
 
+	// Optional photo link: fills the frame so the whole photo is clickable.
+	&__media-link {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+
 	&__media-placeholder {
 		display: grid;
 		place-items: center;

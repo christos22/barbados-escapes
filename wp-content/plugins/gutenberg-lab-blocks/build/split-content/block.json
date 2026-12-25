@@ -57,6 +57,10 @@
       "type": "string",
       "default": ""
     },
+    "mediaLink": {
+      "type": "string",
+      "default": ""
+    },
     "videoId": {
       "type": "number"
     },

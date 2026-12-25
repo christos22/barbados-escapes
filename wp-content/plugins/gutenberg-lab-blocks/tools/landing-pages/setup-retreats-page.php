@@ -52,6 +52,7 @@ $photos = array(
 	'chefs'    => array( 'barbados-retreat-private-chef.jpg', 'Barbados Retreat Private Chef', 'Private chef preparing a meal for a retreat group in Barbados' ),
 	'transfer' => array( 'barbados-retreat-airport-transfer.jpg', 'Barbados Retreat Airport Transfer', 'Driver meeting retreat guests in Barbados' ),
 	'island'   => array( 'barbados-retreat-island-experience.jpg', 'Barbados Retreat Island Experience', 'The Barbados coast on a free afternoon' ),
+	'quote'    => array( 'barbados-retreat-monkey-hill-pool.jpg', 'Barbados Retreat Monkey Hill Pool', 'Pool and terrace at Monkey Hill villa in Barbados' ),
 	'team'     => array( 'natalie-heilling-barbados-escapes.jpg', 'Natalie Heilling Barbados Escapes', 'Natalie Heilling, founder of Barbados Escapes' ),
 );
 
@@ -202,6 +203,12 @@ foreach ( $photos as $key => list( $file, $title, $alt ) ) {
 		: null;
 }
 
+// The quote's photo links to the villa it shows.
+$monkey_hill = $find_villa( 'Monkey Hill' );
+if ( ! $monkey_hill ) {
+	WP_CLI::warning( 'No Monkey Hill villa: the quote photo will have no link.' );
+}
+
 // 3. Page. Text is Natalie's, word for word, in the template's section order.
 $content = array(
 	'hero'        => array(
@@ -268,9 +275,13 @@ $content = array(
 		'line'    => 'Nothing is a fixed package. Tell us what your retreat needs and we will arrange it.',
 	),
 	'quote'       => array(
-		'headline' => '"We are already booking next year."',
-		'quote'    => 'Group of 9 ladies on a Pilates / Fitness retreat. We rented the entire villa, cottage as well. It was perfect. From start to finish. Hands down one of the best outdoor spaces I have ever seen.',
-		'name'     => 'April S, Pilates and fitness retreat',
+		'headline'   => '"We are already booking next year."',
+		'quote'      => 'Group of 9 ladies on a Pilates / Fitness retreat. We rented the entire villa, cottage as well. It was perfect. From start to finish. Hands down one of the best outdoor spaces I have ever seen.',
+		'name'       => 'April S, Pilates and fitness retreat at Monkey Hill',
+		// Final design (19 Dec): Monkey Hill photo beside the quote, linked to
+		// the villa page.
+		'image'      => $images['quote'],
+		'image_link' => $monkey_hill ? wp_make_link_relative( get_permalink( $monkey_hill ) ) : '',
 	),
 	'team'        => array(
 		'image'      => $images['team'],

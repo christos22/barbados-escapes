@@ -20,10 +20,14 @@ Every section can be hidden with the existing "Hide this block" toggle.
 
 ## Before live
 
-- [x] Budget ranges (Natalie, 17 Dec): per person per night before tax, Under
-      $200 to $1,250+, plus "Not sure yet". The retreat form also gets a
-      "Number of bedrooms" dropdown. To change them later, edit the form in
-      Contact > Contact Forms.
+- [x] Final design (Natalie, 19 Dec, "Retreats_landing_page_final" doc and
+      "FINAL Retreats_landing_page_design.pdf"):
+      - Retreat form: Number of nights (3 to 15+, Not sure yet), Number of
+        guests, Number of bedrooms (4 to 8+), Budget per person per night (USD,
+        before tax): Under $200 to $1,200+, plus Not sure yet.
+      - Testimonial: quote on the left, Monkey Hill photo on the right out to
+        the page edge, linked to the villa page; name ends "at Monkey Hill".
+      To change the dropdowns later, edit the form in Contact > Contact Forms.
 - [x] Who receives retreat enquiries: natalie@barbadosescapes.com (Christos,
       17 Dec). The retreat form is set up with it; the guest, trade and owner
       forms still mail the site admin email.
@@ -49,9 +53,9 @@ unless you add `apply`.
    ```
 
    The page is created as a **draft**, with the photos in place. Review it,
-   then publish. On an environment where the page already exists, add
-   `content` to the apply run to rebuild it with the photos (a revision keeps
-   the old version).
+   then publish. On an environment where the page or forms already exist
+   (staging), add `update` to the forms run and `content` to the page run to
+   rebuild them from the final design (a revision keeps the old page).
 3. **Footer links**, once the page is published. Retreats, plus Collections,
    which Christos promised Natalie for the footer Explore menu (16 Dec):
 

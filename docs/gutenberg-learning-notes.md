@@ -140,3 +140,4 @@ The page is plain blocks (media-panel hero, then full-width Split Content sectio
 - Attribute-only dynamic blocks (`faq-item`: `question`, `answer`, `save: () => null`) let PHP read the same text for both the HTML and the JSON-LD schema.
 - Store environment-independent references in block attributes (a CF7 form slug, a term slug), never database IDs, so pages can move between local, staging and live.
 - A block can borrow another block's stylesheet by enqueueing its `style_handles` from the block type registry during render.
+- Adding a new attribute to a dynamic block (Split Content's `mediaLink`) is safe for existing content: `save()` returns only inner blocks, so old posts stay valid and PHP reads the new attribute with a default.

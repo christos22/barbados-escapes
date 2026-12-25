@@ -13,7 +13,7 @@
  *   features    [ heading, paragraphs[], image ]...
  *   villas      heading, line, taxonomy, term, order
  *   experiences heading, tiles[ title, text, image ], line
- *   quote       headline, quote, name
+ *   quote       headline, quote, name, image, image_link
  *   team        heading, paragraphs[], image
  *   faq         heading, items[ question, answer ]
  *   form        anchor, heading, line, form_slug
@@ -335,33 +335,46 @@ function gutenberg_lab_blocks_get_landing_page_markup( $content ) {
 		$markup .= gutenberg_lab_blocks_landing_section( 'vvm-landing-experiences', $inner );
 	}
 
-	// 6. Testimonial: one quote on a light background, five gold stars.
+	// 6. Testimonial: quote on the left (gold line, five gold stars, headline,
+	// words, name) on a light band; photo on the right running the band's full
+	// height out to the page edge, linked to the villa. On phones it sits below.
 	if ( ! empty( $content['quote'] ) ) {
 		$quote = $content['quote'];
-		$inner = gutenberg_lab_blocks_landing_block(
+		$inner = gutenberg_lab_blocks_landing_gold_rule();
+		$inner .= gutenberg_lab_blocks_landing_block(
 			'paragraph',
-			array(
-				'align'     => 'center',
-				'className' => 'vvm-landing-quote__stars',
-			),
-			'<p class="has-text-align-center vvm-landing-quote__stars"><span aria-hidden="true">★★★★★</span><span class="screen-reader-text">' . esc_html__( 'Five stars', 'gutenberg-lab-blocks' ) . '</span></p>'
+			array( 'className' => 'vvm-landing-quote__stars' ),
+			'<p class="vvm-landing-quote__stars"><span aria-hidden="true">★★★★★</span><span class="screen-reader-text">' . esc_html__( 'Five stars', 'gutenberg-lab-blocks' ) . '</span></p>'
 		);
 
 		if ( ! empty( $quote['headline'] ) ) {
-			$inner .= gutenberg_lab_blocks_landing_heading( $quote['headline'], 2, 'center' );
+			$inner .= gutenberg_lab_blocks_landing_heading( $quote['headline'], 2 );
 		}
 
-		$inner .= gutenberg_lab_blocks_landing_paragraph( esc_html( $quote['quote'] ), 'center' );
+		$inner .= gutenberg_lab_blocks_landing_paragraph( esc_html( $quote['quote'] ) );
 		$inner .= gutenberg_lab_blocks_landing_block(
 			'paragraph',
-			array(
-				'align'     => 'center',
-				'className' => 'vvm-landing-quote__name',
-			),
-			'<p class="has-text-align-center vvm-landing-quote__name">' . esc_html( $quote['name'] ) . '</p>'
+			array( 'className' => 'vvm-landing-quote__name' ),
+			'<p class="vvm-landing-quote__name">' . esc_html( $quote['name'] ) . '</p>'
 		);
 
-		$markup .= gutenberg_lab_blocks_landing_section( 'vvm-landing-quote', $inner, array( 'backgroundColor' => 'ivory' ) );
+		$split_attrs = array(
+			'className'            => 'vvm-landing-quote__split',
+			'mediaPositionDesktop' => 'right',
+			'mediaPositionMobile'  => 'bottom',
+			'mediaOnEdge'          => true,
+			'sectionHeight'        => 'small',
+		) + gutenberg_lab_blocks_landing_image_attrs( $quote['image'] ?? null );
+
+		if ( ! empty( $quote['image_link'] ) ) {
+			$split_attrs['mediaLink'] = (string) $quote['image_link'];
+		}
+
+		$markup .= gutenberg_lab_blocks_landing_section(
+			'vvm-landing-quote',
+			gutenberg_lab_blocks_landing_block( 'gutenberg-lab-blocks/split-content', $split_attrs, $inner ),
+			array( 'backgroundColor' => 'ivory' )
+		);
 	}
 
 	// 7. Who you'll work with: portrait beside text on the dark green band.

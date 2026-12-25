@@ -20,6 +20,7 @@ $media_on_edge          = ! empty( $attributes['mediaOnEdge'] );
 $image_id               = gutenberg_lab_blocks_get_image_id_from_attributes( $attributes );
 $image_url              = $attributes['imageUrl'] ?? '';
 $image_alt              = $attributes['imageAlt'] ?? '';
+$media_link             = trim( (string) ( $attributes['mediaLink'] ?? '' ) );
 $gallery_images         = $attributes['galleryImages'] ?? array();
 $video_data             = gutenberg_lab_blocks_get_video_data( $attributes );
 
@@ -182,6 +183,9 @@ $gallery_images = array_values(
 					); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 					?>
 				<?php elseif ( '' !== $image_url ) : ?>
+					<?php if ( '' !== $media_link ) : ?>
+						<a class="split-content__media-link" href="<?php echo esc_url( $media_link ); ?>">
+					<?php endif; ?>
 					<?php
 					echo gutenberg_lab_blocks_render_responsive_image(
 						array(
@@ -194,6 +198,9 @@ $gallery_images = array_values(
 						)
 					); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 					?>
+					<?php if ( '' !== $media_link ) : ?>
+						</a>
+					<?php endif; ?>
 				<?php else : ?>
 					<div class="split-content__media-placeholder">
 						<?php

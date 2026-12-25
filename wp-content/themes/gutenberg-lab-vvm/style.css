@@ -4297,9 +4297,54 @@ body.vvm-has-hero-header:has(.vvm-villa-gallery-hero__stage .is-active > .vvm-vi
 	font-style: italic;
 }
 
-/* Testimonial: gold stars, serif headline line, quote, gold name. */
+/* Testimonial: quote on the left (gold line, stars, serif headline, words,
+   gold name), villa photo on the right filling the band's full height out to
+   the page edge. The band has no padding of its own so the photo touches its
+   top and bottom; the text column carries the spacing instead. */
 .vvm-landing-quote {
-	text-align: center;
+	padding-block: 0;
+}
+
+.vvm-landing-quote .split-content,
+.vvm-landing-quote .split-content__content {
+	background: transparent;
+}
+
+.vvm-landing-quote .split-content__content-flow {
+	padding-block: var(--wp--preset--spacing--section-lg);
+}
+
+.vvm-landing-quote .split-content__content-flow > p:not([class]) {
+	max-width: 34rem;
+}
+
+/* Desktop: inset the quote from the page edge, as in the final design. */
+@media (min-width: 783px) {
+	.vvm-landing-quote .split-content__content-flow {
+		padding-inline: clamp(1.5rem, 9vw, 10rem) clamp(1.5rem, 4vw, 4rem);
+	}
+}
+
+.vvm-landing-quote .split-content__media {
+	align-self: stretch;
+}
+
+.vvm-landing-quote .split-content__media-frame {
+	height: 100%;
+}
+
+.vvm-landing-quote .wp-block-separator.vvm-short-gold-divider {
+	width: 48px;
+	max-width: 48px;
+	margin-inline: 0 !important;
+	margin-bottom: var(--wp--preset--spacing--sm);
+}
+
+.vvm-landing-quote .split-content__content-flow > .wp-block-heading {
+	margin-top: 0;
+	margin-bottom: var(--wp--preset--spacing--sm);
+	font-size: clamp(1.75rem, 1.2rem + 1.4vw, 2.4rem);
+	line-height: 1.2;
 }
 
 .vvm-landing-quote .vvm-landing-quote__stars {
