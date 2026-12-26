@@ -10,6 +10,10 @@ on:
       - 'wp-content/themes/gutenberg-lab-vvm/**'
       - 'wp-content/plugins/gutenberg-lab-blocks/**'
 
+permissions:
+  contents: read
+  id-token: write # Tailscale workload identity
+
 concurrency:
   group: deploy-backend-${{ github.ref }}
   cancel-in-progress: false
@@ -18,11 +22,24 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
+      # The VPS only accepts the deploy key over Tailscale, so join the
+      # tailnet as an ephemeral tagged node for the length of this job.
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+        with:
+          # Workload identity federation: GitHub's OIDC token for this repo is
+          # exchanged for a Tailscale key, so no long-lived secret is stored.
+          oauth-client-id: ${{ vars.TS_OIDC_CLIENT_ID }}
+          audience: ${{ vars.TS_OIDC_AUDIENCE }}
+          tags: tag:ci
+          ping: 100.106.214.6
+
       - name: Deploy and verify via OpenSSH
         env:
           GITHUB_SHA: ${{ github.sha }}
-          # Self-managed VPS (moved from InMotion shared hosting in December 2026).
-          SSH_HOST: 198.46.83.25
+          # Self-managed VPS (moved from InMotion shared hosting in December 2026),
+          # reached over its Tailscale IP. The public IP refuses the deploy key.
+          SSH_HOST: 100.106.214.6
           SSH_PORT: 22
           # Pinned server host key (SHA256:jAatMS+oskizzuGZIfFxwd18DHrZVJwoXyBx9o787Po).
           # Pinning instead of ssh-keyscan means a spoofed server cannot receive a deploy.
