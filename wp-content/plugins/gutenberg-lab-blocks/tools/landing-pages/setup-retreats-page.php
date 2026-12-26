@@ -57,13 +57,33 @@ $photos = array(
 );
 
 /**
- * Finds a villa by name: exact slug, then exact title, then a title that starts
- * with the name (e.g. "Seastar House and Cottage"). Any post status.
+ * Reduces a villa title to the name people use: entities decoded, "&" read as
+ * "and", a leading "Villa " and a trailing ", Location" dropped, lower case.
+ * "Villa Kaiso &amp; Kai, Fitts Village" becomes "kaiso and kai".
  *
- * @param string $name Villa name.
+ * @param string $title Villa title or name.
+ * @return string
+ */
+$villa_key = static function ( $title ) {
+	$title = html_entity_decode( (string) $title, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+	$title = preg_replace( '/\s*&\s*/', ' and ', $title );
+	$title = preg_replace( '/,.*$/', '', $title );
+	$title = preg_replace( '/^villa\s+/i', '', trim( $title ) );
+
+	return strtolower( trim( preg_replace( '/\s+/', ' ', $title ) ) );
+};
+
+/**
+ * Finds a villa by name: exact slug, then a title whose name matches exactly
+ * (see $villa_key), then, unless $exact_only, a name that starts with it
+ * ("Seastar House and Cottage"). Exact matches win, so "Kaiso" never picks
+ * "Kaiso and Kai", and "Kaiso and Kai" can't match "Kaiso" or "Kai". Any status.
+ *
+ * @param string $name       Villa name.
+ * @param bool   $exact_only Skip the prefix pass.
  * @return WP_Post|null
  */
-$find_villa = static function ( $name ) {
+$find_villa = static function ( $name, $exact_only = false ) use ( $villa_key ) {
 	$villa = get_page_by_path( sanitize_title( $name ), OBJECT, 'villa' );
 	if ( $villa ) {
 		return $villa;
@@ -79,10 +99,11 @@ $find_villa = static function ( $name ) {
 		)
 	);
 
-	foreach ( array( 'exact', 'prefix' ) as $mode ) {
+	$key = $villa_key( $name );
+	foreach ( $exact_only ? array( 'exact' ) : array( 'exact', 'prefix' ) as $mode ) {
 		foreach ( $villas as $candidate ) {
-			$title = html_entity_decode( $candidate->post_title, ENT_QUOTES, 'UTF-8' );
-			if ( 'exact' === $mode ? 0 === strcasecmp( $title, $name ) : 0 === stripos( $title, $name . ' ' ) ) {
+			$candidate_key = $villa_key( $candidate->post_title );
+			if ( 'exact' === $mode ? $candidate_key === $key : 0 === strpos( $candidate_key, $key . ' ' ) ) {
 				return $candidate;
 			}
 		}
@@ -131,22 +152,13 @@ foreach ( $launch_villas as $villa_name ) {
 	}
 }
 
-// Exact title only: a prefix match on "Kaiso" would hit "Kaiso and Kai".
+// Exact name only: a prefix match on "Kaiso" would hit "Kaiso and Kai".
 foreach ( $removed_villas as $villa_name ) {
-	$removed = get_posts(
-		array(
-			'post_type'      => 'villa',
-			'post_status'    => 'any',
-			'posts_per_page' => -1,
-			'title'          => $villa_name,
-		)
-	);
-	foreach ( $removed as $villa ) {
-		if ( has_term( $tag_slug, 'villa_tag', $villa ) ) {
-			WP_CLI::log( "{$prefix}Untag {$villa->post_title} (#{$villa->ID}): off Natalie's list" );
-			if ( $apply ) {
-				wp_remove_object_terms( $villa->ID, $tag_slug, 'villa_tag' );
-			}
+	$villa = $find_villa( $villa_name, true );
+	if ( $villa && has_term( $tag_slug, 'villa_tag', $villa ) ) {
+		WP_CLI::log( "{$prefix}Untag {$villa->post_title} (#{$villa->ID}): off Natalie's list" );
+		if ( $apply ) {
+			wp_remove_object_terms( $villa->ID, $tag_slug, 'villa_tag' );
 		}
 	}
 }
