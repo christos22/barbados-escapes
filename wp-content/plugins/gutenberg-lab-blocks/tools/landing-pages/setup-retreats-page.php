@@ -141,6 +141,18 @@ foreach ( $launch_villas as $villa_name ) {
 
 	WP_CLI::log( "\"{$villa_name}\" matched {$villa->post_title} (/{$villa->post_name}/)" );
 
+	// The landing cards show the short name from Natalie's mock. A short name
+	// someone has already typed in the villa editor is left alone.
+	$short_name = (string) get_post_meta( $villa->ID, 'villa_card_short_name', true );
+	if ( '' !== $short_name ) {
+		WP_CLI::log( "Keep short name \"{$short_name}\" on {$villa->post_title}" );
+	} elseif ( html_entity_decode( $villa->post_title ) !== $villa_name ) {
+		WP_CLI::log( "{$prefix}Set short name \"{$villa_name}\" on {$villa->post_title}" );
+		if ( $apply ) {
+			update_post_meta( $villa->ID, 'villa_card_short_name', $villa_name );
+		}
+	}
+
 	if ( has_term( $tag_slug, 'villa_tag', $villa ) ) {
 		WP_CLI::log( "Keep {$villa->post_title}: already tagged" );
 		continue;
