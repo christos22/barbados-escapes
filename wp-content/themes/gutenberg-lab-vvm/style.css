@@ -4258,6 +4258,17 @@ body.vvm-has-hero-header:has(.vvm-villa-gallery-hero__stage .is-active > .vvm-vi
 	color: var(--wp--preset--color--dark-green);
 }
 
+/* Natalie's gold wave under the intro, from her final mock-up. Decoration
+   only, so it lives in CSS and needs no page content. */
+.vvm-landing-intro::after {
+	content: "";
+	display: block;
+	width: clamp(180px, 18vw, 260px);
+	aspect-ratio: 740 / 57;
+	margin: var(--wp--preset--spacing--lg) auto 0;
+	background: url("assets/images/landing-wave.png") center / contain no-repeat;
+}
+
 /* Feature blocks: photo and text side by side, alternating, with a gap
    between blocks. The gold line sits above each heading. */
 .vvm-landing-features {

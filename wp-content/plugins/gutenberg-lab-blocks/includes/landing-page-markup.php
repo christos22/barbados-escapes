@@ -227,7 +227,8 @@ function gutenberg_lab_blocks_get_landing_page_markup( $content ) {
 		);
 	}
 
-	// 2. Intro: short gold line, then the opening paragraphs. No wave divider.
+	// 2. Intro: short gold line, then the opening paragraphs. The gold wave
+	// under it comes from the theme CSS (.vvm-landing-intro::after).
 	if ( ! empty( $content['intro'] ) ) {
 		$paragraphs = (array) $content['intro']['paragraphs'];
 		$lead       = array_shift( $paragraphs );
