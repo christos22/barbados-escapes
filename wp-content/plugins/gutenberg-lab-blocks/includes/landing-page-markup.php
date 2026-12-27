@@ -11,7 +11,7 @@
  *   hero        headline, subline, button_label, button_anchor, image
  *   intro       paragraphs[]
  *   features    [ heading, paragraphs[], image ]...
- *   villas      heading, line, taxonomy, term, order
+ *   villas      heading, line, taxonomy, term, order, enquiry_url
  *   experiences heading, tiles[ title, text, image ], line
  *   quote       headline, quote, name, image, image_link
  *   team        heading, paragraphs[], image
@@ -276,13 +276,16 @@ function gutenberg_lab_blocks_get_landing_page_markup( $content ) {
 		$inner .= gutenberg_lab_blocks_landing_block(
 			'gutenberg-lab-blocks/card-grid',
 			array(
-				'contentSource'  => 'villa-tag',
-				'villaTaxonomy'  => $villas['taxonomy'] ?? 'villa_tag',
-				'villaTerm'      => $villas['term'] ?? '',
-				'villaOrder'     => $villas['order'] ?? 'price-desc',
-				'columns'        => '4',
-				'enableCarousel' => true,
-				'mediaRatio'     => 'landscape',
+				'contentSource'        => 'villa-tag',
+				'villaTaxonomy'        => $villas['taxonomy'] ?? 'villa_tag',
+				'villaTerm'            => $villas['term'] ?? '',
+				'villaOrder'           => $villas['order'] ?? 'price-desc',
+				// Natalie's mock: no description, and Enquire beside Explore villa.
+				'showVillaDescription' => false,
+				'villaEnquiryUrl'      => $villas['enquiry_url'] ?? '',
+				'columns'              => '4',
+				'enableCarousel'       => true,
+				'mediaRatio'           => 'landscape',
 			),
 			''
 		);

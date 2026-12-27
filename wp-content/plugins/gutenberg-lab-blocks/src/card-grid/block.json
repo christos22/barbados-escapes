@@ -32,6 +32,10 @@
 			"type": "string",
 			"default": "price-desc"
 		},
+		"villaEnquiryUrl": {
+			"type": "string",
+			"default": ""
+		},
 		"villaPresentation": {
 			"type": "string",
 			"default": "cinematic"

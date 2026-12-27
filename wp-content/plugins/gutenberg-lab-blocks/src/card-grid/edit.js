@@ -10,6 +10,7 @@ import {
 	ComboboxControl,
 	PanelBody,
 	SelectControl,
+	TextControl,
 	ToggleControl,
 } from '@wordpress/components';
 import { useSelect } from '@wordpress/data';
@@ -129,6 +130,7 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 		villaTaxonomy = 'villa_tag',
 		villaTerm = '',
 		villaOrder = 'price-desc',
+		villaEnquiryUrl = '',
 		villaPresentation,
 		showVillaDescription = true,
 		showVillaDetails = true,
@@ -377,6 +379,21 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 								onChange={ ( value ) =>
 									setAttributes( { villaOrder: value } )
 								}
+							/>
+							{ /* Adds an Enquire button beside Explore villa on each card. */ }
+							<TextControl
+								label={ __(
+									'Enquire button link',
+									'gutenberg-lab-blocks'
+								) }
+								value={ villaEnquiryUrl }
+								onChange={ ( value ) =>
+									setAttributes( { villaEnquiryUrl: value } )
+								}
+								help={ __(
+									'For example #plan-your-retreat to scroll to the page form. Leave empty for no Enquire button.',
+									'gutenberg-lab-blocks'
+								) }
 							/>
 							<ToggleControl
 								label={ __(

@@ -145,6 +145,7 @@ if ( 'manual' !== $content_source ) {
 					$is_villa_tag_source
 						? gutenberg_lab_blocks_get_listing_villa_card_args(
 							array(
+								'enquiry_url'      => trim( (string) ( $attributes['villaEnquiryUrl'] ?? '' ) ),
 								'show_description' => $show_villa_description,
 								'show_details'     => $show_villa_details,
 								'show_price'       => $show_villa_price,

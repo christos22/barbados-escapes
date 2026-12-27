@@ -254,11 +254,13 @@ $content = array(
 		),
 	),
 	'villas'      => array(
-		'heading'  => 'Villas we recommend for retreats',
-		'line'     => 'Every villa here allows retreats and has been checked for group space, quiet and privacy. Tell us your group size and we will send a quote.',
-		'taxonomy' => 'villa_tag',
-		'term'     => $tag_slug,
-		'order'    => 'price-desc',
+		'heading'     => 'Villas we recommend for retreats',
+		'line'        => 'Every villa here allows retreats and has been checked for group space, quiet and privacy. Tell us your group size and we will send a quote.',
+		'taxonomy'    => 'villa_tag',
+		'term'        => $tag_slug,
+		'order'       => 'price-desc',
+		// Each card's Enquire button scrolls to the retreat form.
+		'enquiry_url' => '#plan-your-retreat',
 	),
 	'experiences' => array(
 		'heading' => 'Add to your programme',
