@@ -4284,6 +4284,12 @@ body.vvm-has-hero-header:has(.vvm-villa-gallery-hero__stage .is-active > .vvm-vi
 	margin-top: var(--wp--preset--spacing--lg);
 }
 
+/* Keep in-page jumps (the cards' Enquire button goes to #plan-your-retreat)
+   clear of the sticky site header, so the form heading stays visible. */
+.vvm-landing-section[id] {
+	scroll-margin-top: 7rem;
+}
+
 /* Villas we recommend: compact cards from Natalie's final mock-up. Squarer
    photos, tighter gaps, no eyebrow or description, a smaller title, then
    Explore villa and Enquire side by side. Scoped to landing pages (and made
