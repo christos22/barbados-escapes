@@ -60,6 +60,17 @@ $show_villa_details      = ! array_key_exists( 'showVillaDetails', $attributes )
 	! empty( $attributes['showVillaDetails'] );
 $show_villa_price        = ! array_key_exists( 'showVillaPrice', $attributes ) ||
 	! empty( $attributes['showVillaPrice'] );
+// Facts a page has switched off, by their icon key on the villa card.
+$hidden_villa_facts      = array();
+foreach ( array(
+	'showVillaSleeps'    => 'people',
+	'showVillaBedrooms'  => 'bedrooms-line',
+	'showVillaBathrooms' => 'bathtub-thick',
+) as $fact_attribute => $fact_icon ) {
+	if ( array_key_exists( $fact_attribute, $attributes ) && empty( $attributes[ $fact_attribute ] ) ) {
+		$hidden_villa_facts[] = $fact_icon;
+	}
+}
 $enable_carousel         = ! empty( $attributes['enableCarousel'] );
 $stretch_to_edges        = ! $is_villa_cinematic && ! empty( $attributes['stretchToEdges'] );
 $media_ratio             = $attributes['mediaRatio'] ?? 'landscape';
@@ -150,6 +161,7 @@ if ( 'manual' !== $content_source ) {
 								'show_description' => $show_villa_description,
 								'show_details'     => $show_villa_details,
 								'show_price'       => $show_villa_price,
+								'hidden_facts'     => $hidden_villa_facts,
 							)
 						)
 						: array(
@@ -160,6 +172,7 @@ if ( 'manual' !== $content_source ) {
 							'show_description'   => $show_villa_description,
 							'show_details'       => $show_villa_details,
 							'show_price'         => $show_villa_price,
+							'hidden_facts'       => $hidden_villa_facts,
 						)
 				);
 			}

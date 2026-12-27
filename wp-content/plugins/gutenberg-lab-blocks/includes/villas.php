@@ -2360,6 +2360,7 @@ function gutenberg_lab_blocks_render_villa_card( $villa_id, $args = array() ) {
 			'show_fact_icons'    => false,
 			'show_price'         => true,
 			'use_short_name'     => false,
+			'hidden_facts'       => array(),
 		)
 	);
 
@@ -2404,6 +2405,20 @@ function gutenberg_lab_blocks_render_villa_card( $villa_id, $args = array() ) {
 			$villa_data['sleeps']
 		)
 		: array();
+
+	// A block can switch single facts off (icon keys: people, bedrooms-line,
+	// bathtub-thick). The price stays, attached to the remaining facts.
+	if ( $fact_icon_items && ! empty( $args['hidden_facts'] ) ) {
+		$fact_icon_items = array_values(
+			array_filter(
+				$fact_icon_items,
+				static function ( $item ) use ( $args ) {
+					return ! in_array( $item['icon'], (array) $args['hidden_facts'], true );
+				}
+			)
+		);
+	}
+
 	$icon_price       = $fact_icon_items && $show_price && '' !== $villa_data['price']
 		? $villa_data['price']
 		: '';

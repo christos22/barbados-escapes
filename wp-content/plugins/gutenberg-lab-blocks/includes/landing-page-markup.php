@@ -283,6 +283,8 @@ function gutenberg_lab_blocks_get_landing_page_markup( $content ) {
 				// Natalie's mock: no description, and Enquire beside Explore villa.
 				'showVillaDescription' => false,
 				'villaEnquiryUrl'      => $villas['enquiry_url'] ?? '',
+				// The mock shows sleeps and bedrooms only.
+				'showVillaBathrooms'   => (bool) ( $villas['show_bathrooms'] ?? false ),
 				'columns'              => '4',
 				'enableCarousel'       => true,
 				'mediaRatio'           => 'landscape',

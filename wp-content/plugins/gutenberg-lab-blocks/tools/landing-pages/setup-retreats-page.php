@@ -29,6 +29,9 @@ if ( ! defined( 'WP_CLI' ) || ! WP_CLI ) {
 $cli_args        = (array) ( $args ?? array() );
 $apply           = in_array( 'apply', $cli_args, true );
 $rebuild_content = in_array( 'content', $cli_args, true );
+// "villa-block": update only the villa grid's settings on an existing page,
+// leaving every other edit on the page as it is.
+$update_villa_block = in_array( 'villa-block', $cli_args, true );
 $prefix          = $apply ? '' : '[dry run] ';
 
 $tag_slug  = 'retreats';
@@ -369,8 +372,10 @@ if ( ! $page ) {
 	WP_CLI::log( "{$prefix}Create draft page /{$page_slug}/" );
 } elseif ( $rebuild_content ) {
 	WP_CLI::log( "{$prefix}Rebuild content of page #{$page->ID} /{$page_slug}/ (a revision keeps the old version)" );
+} elseif ( $update_villa_block ) {
+	WP_CLI::log( "{$prefix}Update the villa grid settings on page #{$page->ID} /{$page_slug}/ (the rest of the page is kept)" );
 } else {
-	WP_CLI::log( "Keep content of page #{$page->ID} /{$page_slug}/ (pass \"content\" to rebuild)" );
+	WP_CLI::log( "Keep content of page #{$page->ID} /{$page_slug}/ (pass \"content\" to rebuild, or \"villa-block\" for the villa grid settings only)" );
 }
 
 if ( $apply ) {
@@ -390,6 +395,45 @@ if ( $apply ) {
 			$postarr['ID']           = $page_id;
 			$postarr['post_content'] = gutenberg_lab_blocks_get_landing_page_markup( $content );
 			$page_id                 = wp_update_post( wp_slash( $postarr ), true );
+		} elseif ( $update_villa_block ) {
+			// Same settings the template writes for the villas section.
+			$villa_settings = array(
+				'showVillaDescription' => false,
+				'showVillaBathrooms'   => false,
+				'villaEnquiryUrl'      => $content['villas']['enquiry_url'] ?? '',
+			);
+			$updated = 0;
+			$walk    = static function ( array $blocks ) use ( &$walk, $villa_settings, &$updated ) {
+				foreach ( $blocks as $index => $block ) {
+					if (
+						'gutenberg-lab-blocks/card-grid' === $block['blockName'] &&
+						'villa-tag' === ( $block['attrs']['contentSource'] ?? '' )
+					) {
+						$blocks[ $index ]['attrs'] = array_merge( $block['attrs'], $villa_settings );
+						++$updated;
+					}
+					if ( ! empty( $block['innerBlocks'] ) ) {
+						$blocks[ $index ]['innerBlocks'] = $walk( $block['innerBlocks'] );
+					}
+				}
+				return $blocks;
+			};
+			$new_content = serialize_blocks( $walk( parse_blocks( $page->post_content ) ) );
+
+			if ( ! $updated ) {
+				WP_CLI::warning( 'No "Villas by tag" grid found on the page: nothing changed.' );
+			} else {
+				$page_id = wp_update_post(
+					wp_slash(
+						array(
+							'ID'           => $page_id,
+							'post_content' => $new_content,
+						)
+					),
+					true
+				);
+				WP_CLI::log( "  Updated {$updated} villa grid(s): description off, bathrooms off, Enquire link set" );
+			}
 		}
 	}
 

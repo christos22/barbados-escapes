@@ -52,6 +52,18 @@
 			"type": "boolean",
 			"default": true
 		},
+		"showVillaSleeps": {
+			"type": "boolean",
+			"default": true
+		},
+		"showVillaBedrooms": {
+			"type": "boolean",
+			"default": true
+		},
+		"showVillaBathrooms": {
+			"type": "boolean",
+			"default": true
+		},
 		"columns": {
 			"type": "string",
 			"default": "2"

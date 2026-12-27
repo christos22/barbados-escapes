@@ -135,6 +135,9 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 		showVillaDescription = true,
 		showVillaDetails = true,
 		showVillaPrice = true,
+		showVillaSleeps = true,
+		showVillaBedrooms = true,
+		showVillaBathrooms = true,
 		columns,
 		enableCarousel,
 		stretchToEdges = false,
@@ -308,6 +311,25 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 		setSelectedVillaIds( nextVillaIds );
 	};
 
+	// Per-fact switches under "Show villa details", so one page can drop a
+	// fact (such as bathrooms) without changing villa cards elsewhere.
+	const villaFactToggles = showVillaDetails ? (
+		<>
+			{ [
+				[ 'showVillaSleeps', showVillaSleeps, __( 'Show sleeps', 'gutenberg-lab-blocks' ) ],
+				[ 'showVillaBedrooms', showVillaBedrooms, __( 'Show bedrooms', 'gutenberg-lab-blocks' ) ],
+				[ 'showVillaBathrooms', showVillaBathrooms, __( 'Show bathrooms', 'gutenberg-lab-blocks' ) ],
+			].map( ( [ key, checked, label ] ) => (
+				<ToggleControl
+					key={ key }
+					label={ label }
+					checked={ checked }
+					onChange={ ( value ) => setAttributes( { [ key ]: value } ) }
+				/>
+			) ) }
+		</>
+	) : null;
+
 	return (
 		<>
 			<InspectorControls>
@@ -407,6 +429,7 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 									} )
 								}
 							/>
+							{ villaFactToggles }
 						</>
 					) : null }
 					{ 'villas' === contentSource ? (
@@ -577,6 +600,7 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 									'gutenberg-lab-blocks'
 								) }
 							/>
+							{ villaFactToggles }
 							<ToggleControl
 								label={ __(
 									'Show villa price',
