@@ -4541,6 +4541,42 @@ body.vvm-has-hero-header:has(.vvm-villa-gallery-hero__stage .is-active > .vvm-vi
 	height: 100%;
 }
 
+/* Photo shapes from Natalie's final mock-up: feature photos 4:3, the quote
+   photo 481 x 420, Natalie's portrait 4:5. The frame keeps its shape at
+   every screen size and the photo is cropped to fill it. */
+.vvm-landing-features .split-content .split-content__media-frame,
+.vvm-landing-quote .split-content .split-content__media-frame,
+.vvm-landing-team .split-content .split-content__media-frame {
+	height: auto;
+	min-height: 0;
+	aspect-ratio: 4 / 3;
+}
+
+.vvm-landing-quote .split-content .split-content__media-frame {
+	aspect-ratio: 481 / 420;
+}
+
+.vvm-landing-team .split-content .split-content__media-frame {
+	aspect-ratio: 4 / 5;
+}
+
+/* One column (phones, small tablets): keep the portrait a portrait size. */
+@media (max-width: 782px) {
+	.vvm-landing-team .split-content .split-content__media {
+		width: min(100%, 20rem);
+		margin-inline: auto;
+	}
+}
+
+.vvm-landing-features .split-content .split-content__media-frame > *,
+.vvm-landing-quote .split-content .split-content__media-frame > *,
+.vvm-landing-team .split-content .split-content__media-frame > * {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+
 .vvm-landing-quote .wp-block-separator.vvm-short-gold-divider {
 	width: 48px;
 	max-width: 48px;
