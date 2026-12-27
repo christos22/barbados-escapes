@@ -4429,6 +4429,58 @@ body.vvm-has-hero-header:has(.vvm-villa-gallery-hero__stage .is-active > .vvm-vi
 	border-color: var(--wp--preset--color--dark-green, #1e3d2f);
 }
 
+/* Details and price share one line on every card, at any screen size: the
+   text scales with the card's own width (container units), and only a card
+   too narrow for one line puts the price underneath. */
+.vvm-landing-villas .wp-block-gutenberg-lab-blocks-card-grid.vvm-card-grid.vvm-card-grid--source-villa-tag .vvm-card-grid__card--villa > .vvm-card-grid__card-content {
+	container-type: inline-size;
+}
+
+.vvm-landing-villas .wp-block-gutenberg-lab-blocks-card-grid.vvm-card-grid.vvm-card-grid--source-villa-tag .vvm-card-grid__card--villa > .vvm-card-grid__card-content .vvm-card-grid__card-meta .vvm-card-grid__card-facts {
+	flex-wrap: nowrap;
+	align-items: baseline;
+	white-space: nowrap;
+}
+
+.vvm-landing-villas .wp-block-gutenberg-lab-blocks-card-grid.vvm-card-grid.vvm-card-grid--source-villa-tag .vvm-card-grid__card--villa > .vvm-card-grid__card-content .vvm-card-grid__card-meta .vvm-card-grid__card-fact,
+.vvm-landing-villas .wp-block-gutenberg-lab-blocks-card-grid.vvm-card-grid.vvm-card-grid--source-villa-tag .vvm-card-grid__card--villa > .vvm-card-grid__card-content .vvm-card-grid__card-meta .vvm-card-grid__card-fact:not(.vvm-card-grid__card-fact--price) .vvm-card-grid__card-fact-label {
+	font-size: clamp(0.68rem, 4.4cqi, 0.82rem);
+	line-height: 1.3;
+}
+
+.vvm-landing-villas .wp-block-gutenberg-lab-blocks-card-grid.vvm-card-grid.vvm-card-grid--source-villa-tag .vvm-card-grid__card--villa > .vvm-card-grid__card-content .vvm-card-grid__card-meta .vvm-card-grid__card-fact--price {
+	align-items: baseline;
+}
+
+.vvm-landing-villas .wp-block-gutenberg-lab-blocks-card-grid.vvm-card-grid.vvm-card-grid--source-villa-tag .vvm-card-grid__card--villa > .vvm-card-grid__card-content .vvm-card-grid__card-meta .vvm-card-grid__card-fact--price .vvm-card-grid__card-fact-label {
+	font-size: clamp(0.85rem, 5.6cqi, 1.05rem);
+	line-height: 1.3;
+}
+
+.vvm-landing-villas .wp-block-gutenberg-lab-blocks-card-grid.vvm-card-grid.vvm-card-grid--source-villa-tag .vvm-card-grid__card--villa > .vvm-card-grid__card-content .vvm-card-grid__card-meta .vvm-card-grid__card-fact--price .vvm-card-grid__card-price-suffix {
+	font-size: clamp(0.55rem, 3.4cqi, 0.68rem);
+}
+
+.vvm-landing-villas .wp-block-gutenberg-lab-blocks-card-grid.vvm-card-grid.vvm-card-grid--source-villa-tag .vvm-card-grid__card--villa > .vvm-card-grid__card-content > .vvm-card-grid__card-actions .wp-block-button__link {
+	font-size: clamp(0.6rem, 4.4cqi, 0.72rem);
+}
+
+@container (max-width: 14.5rem) {
+	.vvm-landing-villas .wp-block-gutenberg-lab-blocks-card-grid.vvm-card-grid.vvm-card-grid--source-villa-tag .vvm-card-grid__card--villa > .vvm-card-grid__card-content > .vvm-card-grid__card-actions .wp-block-button__link {
+		letter-spacing: 0.06em;
+		padding-inline: 0.25rem;
+	}
+
+	.vvm-landing-villas .wp-block-gutenberg-lab-blocks-card-grid.vvm-card-grid.vvm-card-grid--source-villa-tag .vvm-card-grid__card--villa > .vvm-card-grid__card-content .vvm-card-grid__card-meta .vvm-card-grid__card-facts {
+		flex-wrap: wrap;
+	}
+
+	.vvm-landing-villas .wp-block-gutenberg-lab-blocks-card-grid.vvm-card-grid.vvm-card-grid--source-villa-tag .vvm-card-grid__card--villa > .vvm-card-grid__card-content .vvm-card-grid__card-meta .vvm-card-grid__card-fact--price {
+		flex-basis: 100%;
+		margin-left: 0 !important;
+	}
+}
+
 .vvm-landing-tiles .vvm-card-grid__card {
 	background: transparent;
 }
