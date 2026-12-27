@@ -158,6 +158,7 @@ if ( 'manual' !== $content_source ) {
 							array(
 								'enquiry_url'      => trim( (string) ( $attributes['villaEnquiryUrl'] ?? '' ) ),
 								'use_short_name'   => true,
+								'trim_price_cents' => true,
 								'show_description' => $show_villa_description,
 								'show_details'     => $show_villa_details,
 								'show_price'       => $show_villa_price,

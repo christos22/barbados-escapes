@@ -2361,6 +2361,7 @@ function gutenberg_lab_blocks_render_villa_card( $villa_id, $args = array() ) {
 			'show_price'         => true,
 			'use_short_name'     => false,
 			'hidden_facts'       => array(),
+			'trim_price_cents'   => false,
 		)
 	);
 
@@ -2374,6 +2375,12 @@ function gutenberg_lab_blocks_render_villa_card( $villa_id, $args = array() ) {
 		if ( '' !== $short_name ) {
 			$card_title = $short_name;
 		}
+	}
+
+	// Landing grids show "$2,650" rather than "$2,650.00". Display only: the
+	// stored price is unchanged.
+	if ( $args['trim_price_cents'] && '' !== $villa_data['price'] ) {
+		$villa_data['price'] = preg_replace( '/(\d)\.00(?!\d)/', '$1', $villa_data['price'] );
 	}
 
 	// The cinematic variation uses a fixed CTA label in the mock while still
