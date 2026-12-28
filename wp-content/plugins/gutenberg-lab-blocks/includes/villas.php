@@ -793,6 +793,11 @@ function gutenberg_lab_blocks_get_villa_meta_schema() {
 			'default'           => '',
 			'sanitize_callback' => 'sanitize_text_field',
 		),
+		'villa_card_landing_price' => array(
+			'type'              => 'string',
+			'default'           => '',
+			'sanitize_callback' => 'sanitize_text_field',
+		),
 		'villa_card_eyebrow'    => array(
 			'type'              => 'string',
 			'default'           => '',
@@ -1001,6 +1006,7 @@ function gutenberg_lab_blocks_render_villa_card_content_meta_box( $post ) {
 		get_post_meta( $post->ID, 'villa_search_guest_age_policy', true )
 	);
 	$short_name      = get_post_meta( $post->ID, 'villa_card_short_name', true );
+	$landing_price   = get_post_meta( $post->ID, 'villa_card_landing_price', true );
 	$eyebrow         = get_post_meta( $post->ID, 'villa_card_eyebrow', true );
 	$descriptor      = get_post_meta( $post->ID, 'villa_card_descriptor', true );
 	$facts           = get_post_meta( $post->ID, 'villa_card_facts', true );
@@ -1097,6 +1103,23 @@ function gutenberg_lab_blocks_render_villa_card_content_meta_box( $post ) {
 	/>
 	<p class="description">
 		<?php esc_html_e( 'Shorter title for villa cards on landing pages, such as "Kaiso and Kai". Leave blank to use the villa title.', 'gutenberg-lab-blocks' ); ?>
+	</p>
+
+	<p>
+		<label for="gutenberg-lab-villa-card-landing-price">
+			<?php esc_html_e( 'Landing page price', 'gutenberg-lab-blocks' ); ?>
+		</label>
+	</p>
+	<input
+		type="text"
+		id="gutenberg-lab-villa-card-landing-price"
+		name="gutenberg_lab_villa_card_landing_price"
+		class="widefat"
+		value="<?php echo esc_attr( $landing_price ); ?>"
+		placeholder="<?php echo esc_attr__( 'From $1,900', 'gutenberg-lab-blocks' ); ?>"
+	/>
+	<p class="description">
+		<?php esc_html_e( 'Price for villa cards on landing pages, when it differs from the card price (for example the whole property rather than the main house). Also used to order landing grids by price. Leave blank to use the card price.', 'gutenberg-lab-blocks' ); ?>
 	</p>
 
 	<p>
@@ -1315,6 +1338,7 @@ function gutenberg_lab_blocks_save_villa_meta( $post_id ) {
 		'villa_search_starting_price_usd' => 'gutenberg_lab_villa_search_starting_price_usd',
 		'villa_search_guest_age_policy' => 'gutenberg_lab_villa_search_guest_age_policy',
 		'villa_card_short_name' => 'gutenberg_lab_villa_card_short_name',
+		'villa_card_landing_price' => 'gutenberg_lab_villa_card_landing_price',
 		'villa_card_eyebrow'    => 'gutenberg_lab_villa_card_eyebrow',
 		'villa_card_descriptor' => 'gutenberg_lab_villa_card_descriptor',
 		'villa_card_facts'      => 'gutenberg_lab_villa_card_facts',
@@ -2374,6 +2398,16 @@ function gutenberg_lab_blocks_render_villa_card( $villa_id, $args = array() ) {
 
 		if ( '' !== $short_name ) {
 			$card_title = $short_name;
+		}
+
+		// Landing grids also take the villa's optional landing price.
+		$landing_price = trim( (string) get_post_meta( $villa_id, 'villa_card_landing_price', true ) );
+
+		if ( '' !== $landing_price ) {
+			$villa_data['price'] = preg_match( '/^\d/', $landing_price ) ? '$' . $landing_price : $landing_price;
+			if ( ! preg_match( '/^from\s/i', $villa_data['price'] ) ) {
+				$villa_data['price'] = 'From ' . $villa_data['price'];
+			}
 		}
 	}
 

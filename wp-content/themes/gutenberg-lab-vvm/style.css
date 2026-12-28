@@ -3817,7 +3817,11 @@ body.vvm-has-hero-header:has(.vvm-villa-gallery-hero__stage .is-active > .vvm-vi
 	letter-spacing: 0.14em;
 	line-height: var(--wp--custom--typography--line-height--heading, 1.3);
 	text-transform: uppercase;
-	color: var(--vvm-footer-accent);
+	/* A brighter gold and a heavier weight than the links, so the headings
+	   (Our Villas, Explore, Contact) read clearly on the dark footer
+	   (Natalie, 28 Dec 2026: they were almost invisible). */
+	color: #dcb75e;
+	font-weight: 600;
 }
 
 .vvm-footer__nav,
@@ -4241,54 +4245,6 @@ body.vvm-has-hero-header:has(.vvm-villa-gallery-hero__stage .is-active > .vvm-vi
 	max-width: 620px;
 }
 
-/* Intro: centred gold line, a larger serif opening line, then body text. */
-.vvm-landing-intro {
-	text-align: center;
-}
-
-.vvm-landing-intro .wp-block-separator.vvm-short-gold-divider {
-	margin-inline: auto !important;
-	margin-bottom: var(--wp--preset--spacing--md);
-}
-
-.vvm-landing-intro .vvm-landing-intro__lead {
-	font-family: var(--wp--preset--font-family--display-serif);
-	font-size: clamp(1.35rem, 1.1rem + 1vw, 1.85rem);
-	line-height: 1.4;
-	color: var(--wp--preset--color--dark-green);
-}
-
-/* Natalie's gold wave under the intro, from her final mock-up. Decoration
-   only, so it lives in CSS and needs no page content. */
-.vvm-landing-intro::after {
-	content: "";
-	display: block;
-	width: clamp(180px, 18vw, 260px);
-	aspect-ratio: 740 / 57;
-	margin: var(--wp--preset--spacing--lg) auto 0;
-	background: url("assets/images/landing-wave.png") center / contain no-repeat;
-}
-
-/* Feature blocks: photo and text side by side, alternating, with a gap
-   between blocks. The gold line sits above each heading. */
-.vvm-landing-features {
-	padding-top: 0;
-}
-
-.vvm-landing-features > .split-content + .split-content {
-	margin-top: var(--wp--preset--spacing--section-sm);
-}
-
-.vvm-landing-feature .wp-block-separator.vvm-short-gold-divider {
-	width: 48px;
-	max-width: 48px;
-	margin-bottom: var(--wp--preset--spacing--sm);
-}
-
-.vvm-landing-feature .split-content__content-flow > .wp-block-heading {
-	margin-top: 0;
-}
-
 /* Villas by tag and the experience tiles share the section heading rhythm. */
 .vvm-landing-villas > .vvm-card-grid,
 .vvm-landing-experiences > .vvm-card-grid {
@@ -4369,14 +4325,18 @@ body.vvm-has-hero-header:has(.vvm-villa-gallery-hero__stage .is-active > .vvm-vi
 	font-weight: 500;
 }
 
-/* Price sits on the right of the facts row, as in the mock. */
+/* Price on its own line under the details, as in the 28 Dec design:
+   "from $2,700 /night + tax". */
 .vvm-landing-villas .wp-block-gutenberg-lab-blocks-card-grid.vvm-card-grid.vvm-card-grid--source-villa-tag .vvm-card-grid__card--villa > .vvm-card-grid__card-content .vvm-card-grid__card-meta .vvm-card-grid__card-fact--price {
-	/* The shared villa-tag rule puts the price on its own row (!important). */
-	flex-basis: auto;
-	margin-left: auto !important;
+	flex-basis: 100%;
+	margin-left: 0 !important;
 	grid-column: auto;
 	width: auto;
-	margin-top: 0;
+	margin-top: 0.15rem;
+}
+
+.vvm-landing-villas .wp-block-gutenberg-lab-blocks-card-grid.vvm-card-grid.vvm-card-grid--source-villa-tag .vvm-card-grid__card--villa > .vvm-card-grid__card-content .vvm-card-grid__card-meta .vvm-card-grid__card-fact--price .vvm-card-grid__card-fact-label::before {
+	content: "from ";
 }
 
 /* The mock has no icons: plain "7 bedrooms · sleeps 14", bedrooms first. */
@@ -4440,15 +4400,14 @@ body.vvm-has-hero-header:has(.vvm-villa-gallery-hero__stage .is-active > .vvm-vi
 	border-color: var(--wp--preset--color--dark-green, #1e3d2f);
 }
 
-/* Details and price share one line on every card, at any screen size: the
-   text scales with the card's own width (container units), and only a card
-   too narrow for one line puts the price underneath. */
+/* Text scales with the card's own width (container units), so every card
+   keeps the same line breaks at any screen size. */
 .vvm-landing-villas .wp-block-gutenberg-lab-blocks-card-grid.vvm-card-grid.vvm-card-grid--source-villa-tag .vvm-card-grid__card--villa > .vvm-card-grid__card-content {
 	container-type: inline-size;
 }
 
 .vvm-landing-villas .wp-block-gutenberg-lab-blocks-card-grid.vvm-card-grid.vvm-card-grid--source-villa-tag .vvm-card-grid__card--villa > .vvm-card-grid__card-content .vvm-card-grid__card-meta .vvm-card-grid__card-facts {
-	flex-wrap: nowrap;
+	flex-wrap: wrap;
 	align-items: baseline;
 	white-space: nowrap;
 }
@@ -4464,7 +4423,8 @@ body.vvm-has-hero-header:has(.vvm-villa-gallery-hero__stage .is-active > .vvm-vi
 }
 
 .vvm-landing-villas .wp-block-gutenberg-lab-blocks-card-grid.vvm-card-grid.vvm-card-grid--source-villa-tag .vvm-card-grid__card--villa > .vvm-card-grid__card-content .vvm-card-grid__card-meta .vvm-card-grid__card-fact--price .vvm-card-grid__card-fact-label {
-	font-size: clamp(0.85rem, 5.6cqi, 1.05rem);
+	font-family: var(--wp--preset--font-family--display-serif);
+	font-size: clamp(1rem, 6.4cqi, 1.2rem);
 	line-height: 1.3;
 }
 
@@ -4481,28 +4441,6 @@ body.vvm-has-hero-header:has(.vvm-villa-gallery-hero__stage .is-active > .vvm-vi
 		letter-spacing: 0.06em;
 		padding-inline: 0.25rem;
 	}
-
-	.vvm-landing-villas .wp-block-gutenberg-lab-blocks-card-grid.vvm-card-grid.vvm-card-grid--source-villa-tag .vvm-card-grid__card--villa > .vvm-card-grid__card-content .vvm-card-grid__card-meta .vvm-card-grid__card-facts {
-		flex-wrap: wrap;
-	}
-
-	.vvm-landing-villas .wp-block-gutenberg-lab-blocks-card-grid.vvm-card-grid.vvm-card-grid--source-villa-tag .vvm-card-grid__card--villa > .vvm-card-grid__card-content .vvm-card-grid__card-meta .vvm-card-grid__card-fact--price {
-		flex-basis: 100%;
-		margin-left: 0 !important;
-	}
-}
-
-.vvm-landing-tiles .vvm-card-grid__card {
-	background: transparent;
-}
-
-.vvm-landing-tiles .vvm-card-grid__card-content {
-	padding-inline: 0;
-}
-
-.vvm-landing-note {
-	margin-top: var(--wp--preset--spacing--lg);
-	font-style: italic;
 }
 
 /* Testimonial: quote on the left (gold line, stars, serif headline, words,
@@ -4541,34 +4479,6 @@ body.vvm-has-hero-header:has(.vvm-villa-gallery-hero__stage .is-active > .vvm-vi
 	height: 100%;
 }
 
-/* Photo shapes from Natalie's final mock-up: feature photos 4:3, the quote
-   photo 481 x 420, Natalie's portrait 4:5. The frame keeps its shape at
-   every screen size and the photo is cropped to fill it. */
-.vvm-landing-features .split-content .split-content__media-frame,
-.vvm-landing-quote .split-content .split-content__media-frame,
-.vvm-landing-team .split-content .split-content__media-frame {
-	height: auto;
-	min-height: 0;
-	aspect-ratio: 4 / 3;
-}
-
-.vvm-landing-quote .split-content .split-content__media-frame {
-	aspect-ratio: 481 / 420;
-}
-
-.vvm-landing-team .split-content .split-content__media-frame {
-	aspect-ratio: 4 / 5;
-}
-
-/* One column (phones, small tablets): keep the portrait a portrait size. */
-@media (max-width: 782px) {
-	.vvm-landing-team .split-content .split-content__media {
-		width: min(100%, 20rem);
-		margin-inline: auto;
-	}
-}
-
-.vvm-landing-features .split-content .split-content__media-frame > *,
 .vvm-landing-quote .split-content .split-content__media-frame > *,
 .vvm-landing-team .split-content .split-content__media-frame > * {
 	position: absolute;
@@ -4690,4 +4600,589 @@ body.vvm-has-hero-header:has(.vvm-villa-gallery-hero__stage .is-active > .vvm-vi
 		font-size: 1.3rem;
 		overflow-wrap: anywhere;
 	}
+}
+
+/* ==========================================================================
+   Landing pages: Natalie's 28 Dec 2026 design. Less white space: the
+   Collections feature blocks, a dark villa slider, caption-card tiles,
+   50/50 photo sections, a boxed FAQ and a form with a green side panel.
+   ========================================================================== */
+
+.vvm-landing-section {
+	--vvm-landing-gold-text: #a07c10;
+	--vvm-landing-gold-on-dark: #d4af50;
+	--vvm-landing-cream: #f2ede1;
+	--vvm-landing-band: 8px solid var(--wp--preset--color--gold, #c4922a);
+	--vvm-landing-shadow: 0 18px 50px rgb(30 61 47 / 0.12);
+}
+
+/* The small gold capitals label above a heading. */
+.vvm-landing-section .wp-block-heading.vvm-landing-label {
+	margin: 0 0 0.6rem;
+	color: var(--vvm-landing-gold-text) !important;
+	font-family: var(--wp--preset--font-family--refined-sans);
+	font-size: clamp(0.6875rem, 0.66rem + 0.18vw, 0.75rem);
+	font-weight: 500;
+	letter-spacing: 0.34em;
+	line-height: 1.3;
+	text-transform: uppercase;
+}
+
+/* Hero: headline, one line, then the gold button and an outline one. */
+.vvm-landing-hero .vvm-landing-hero__buttons {
+	gap: 0.75rem;
+}
+
+.vvm-landing-hero .vvm-landing-hero__buttons .wp-block-button.is-style-outline .wp-block-button__link {
+	border: 1px solid rgb(251 248 242 / 0.85);
+	background: transparent;
+	color: #fbf8f2;
+}
+
+.vvm-landing-hero .vvm-landing-hero__buttons .wp-block-button.is-style-outline .wp-block-button__link:is(:hover, :focus-visible) {
+	background: #fbf8f2;
+	color: var(--wp--preset--color--dark-green);
+}
+
+/* Intro: statement on the left under a short gold line; the paragraph on
+   the right after a thin gold line, with a gold link under it. */
+.vvm-landing-intro {
+	padding-block: clamp(2.5rem, 6vw, 4.5rem);
+}
+
+.vvm-landing-hero .wp-block-heading + p {
+	font-size: clamp(1rem, 0.85rem + 0.45vw, 1.2rem);
+}
+
+.vvm-landing-intro .vvm-landing-intro__columns {
+	max-width: 1100px;
+	margin-inline: auto !important;
+	gap: clamp(2rem, 8vw, 7rem);
+	align-items: center !important;
+}
+
+.vvm-landing-intro .wp-block-separator.vvm-short-gold-divider {
+	width: 48px;
+	max-width: 48px;
+	margin: 0 0 var(--wp--preset--spacing--md) !important;
+}
+
+.vvm-landing-intro .vvm-landing-intro__lead {
+	margin: 0;
+	color: var(--wp--preset--color--dark-green);
+	font-family: var(--wp--preset--font-family--display-serif);
+	font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.15rem);
+	line-height: 1.3;
+	text-align: left;
+}
+
+.vvm-landing-intro .vvm-landing-intro__body {
+	padding-left: clamp(1.25rem, 2.5vw, 2rem);
+	border-left: 1px solid var(--wp--preset--color--gold, #c4922a);
+}
+
+.vvm-landing-intro .vvm-landing-intro__body p {
+	max-width: none;
+	margin: 0 0 1.25rem;
+	color: #3b4a42;
+	text-align: left;
+}
+
+@media (max-width: 781px) {
+	.vvm-landing-intro .vvm-landing-intro__body {
+		padding: 1.5rem 0 0;
+		border-left: 0;
+		border-top: 1px solid var(--wp--preset--color--gold, #c4922a);
+	}
+}
+
+/* Gold link buttons ("Tell us about your retreat →"). */
+.vvm-landing-section .wp-block-button.is-style-vvm-link-primary .wp-block-button__link {
+	color: var(--vvm-landing-gold-text);
+}
+
+/* Feature blocks: no gap between them; each carries the gold band on top,
+   and one more closes the last block. */
+.vvm-landing-features {
+	padding-block: 0;
+}
+
+.vvm-landing-features > .split-content {
+	margin-block: 0 !important;
+}
+
+.vvm-landing-features > .split-content:last-child {
+	border-bottom: var(--vvm-landing-band);
+}
+
+/* Villas: dark green band, label, heading and line on the left, arrows top
+   right, white cards. */
+.vvm-landing-villas {
+	padding-block: clamp(3rem, 6vw, 4.5rem);
+}
+
+.vvm-landing-villas > .wp-block-heading.vvm-landing-label {
+	color: var(--vvm-landing-gold-on-dark) !important;
+}
+
+.vvm-landing-villas > :is(.wp-block-heading, p) {
+	max-width: none;
+	margin-inline: 0 !important;
+	text-align: left;
+}
+
+.vvm-landing-villas > h2.wp-block-heading {
+	margin: 0 0 0.75rem;
+	color: #fff;
+}
+
+.vvm-landing-villas > p {
+	max-width: min(34rem, 100% - 8rem) !important;
+	color: #d8d2c4;
+}
+
+.vvm-landing-villas > .vvm-card-grid {
+	padding-inline: 0 !important;
+}
+
+.vvm-landing-villas .vvm-card-grid__carousel {
+	position: relative;
+	width: 100% !important;
+	max-width: none !important;
+	margin-inline: 0 !important;
+	padding-inline: 0 !important;
+}
+
+.vvm-landing-villas .vvm-card-grid__carousel-controls.vvm-slider-controls {
+	position: static !important;
+	left: auto !important;
+	width: auto !important;
+	max-width: none !important;
+	display: flex;
+	justify-content: flex-end;
+	gap: 0.5rem;
+	margin: -3.5rem 0 1.25rem;
+	pointer-events: auto;
+	transform: none !important;
+}
+
+.vvm-landing-villas .vvm-card-grid__carousel-controls .vvm-slider-button {
+	position: static;
+	width: 2.5rem;
+	height: 2.5rem;
+	border: 1px solid var(--wp--preset--color--gold, #c4922a);
+	border-radius: 0;
+	background: transparent;
+	color: var(--wp--preset--color--gold, #c4922a);
+	box-shadow: none;
+	transform: none;
+}
+
+.vvm-landing-villas .vvm-card-grid__carousel-controls .vvm-slider-button--next {
+	background: var(--wp--preset--color--gold, #c4922a);
+	color: var(--wp--preset--color--dark-green);
+}
+
+.vvm-landing-villas .vvm-card-grid__carousel-controls .vvm-slider-button--prev .vvm-slider-button__icon {
+	transform: scaleX(-1);
+}
+
+.vvm-landing-villas .vvm-card-grid__carousel-controls .vvm-slider-button[disabled] {
+	opacity: 0.45;
+}
+
+@media (max-width: 781px) {
+	.vvm-landing-villas > p {
+		max-width: none !important;
+	}
+
+	.vvm-landing-villas .vvm-card-grid__carousel-controls.vvm-slider-controls {
+		margin-top: 0;
+	}
+}
+
+/* Add to your programme: portrait photos with a white caption card over
+   their bottom edge, then a green band with a button. */
+.vvm-landing-experiences {
+	padding-block: clamp(3rem, 6vw, 4.5rem);
+}
+
+.vvm-landing-experiences > .wp-block-heading.vvm-landing-label {
+	margin-bottom: 0.6rem;
+}
+
+.vvm-landing-experiences > .vvm-card-grid.vvm-landing-tiles {
+	margin-top: var(--wp--preset--spacing--md);
+}
+
+.vvm-landing-tiles .vvm-card-grid__items {
+	gap: clamp(0.75rem, 1.7vw, 1.25rem) !important;
+}
+
+.vvm-landing-tiles .vvm-card-grid__card {
+	display: flex;
+	flex-direction: column;
+	background: transparent;
+	box-shadow: none;
+}
+
+.vvm-landing-tiles .vvm-card-grid__card-media {
+	aspect-ratio: 4 / 5;
+}
+
+.vvm-landing-tiles .vvm-card-grid__card-content {
+	position: relative;
+	z-index: 1;
+	flex: 1;
+	margin: -3rem 0.75rem 0;
+	padding: 1.1rem 1.1rem 1.25rem;
+	background: #fff;
+	box-shadow: var(--vvm-landing-shadow);
+}
+
+.vvm-landing-tiles .vvm-card-grid__card-content::before {
+	content: "";
+	display: block;
+	width: 1.75rem;
+	height: 2px;
+	margin-bottom: 0.75rem;
+	background: var(--wp--preset--color--gold, #c4922a);
+}
+
+.vvm-landing-tiles .vvm-card-grid__card-content .wp-block-heading {
+	margin: 0 0 0.4rem;
+	font-size: clamp(1.15rem, 0.95rem + 0.5vw, 1.35rem);
+	line-height: 1.2;
+}
+
+.vvm-landing-tiles .vvm-card-grid__card-content p {
+	margin: 0;
+	font-size: 0.8rem;
+	line-height: 1.55;
+}
+
+.vvm-landing-band {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1.25rem 2rem;
+	margin-top: clamp(2.5rem, 5vw, 4rem) !important;
+	padding: clamp(1.75rem, 3.5vw, 2.75rem) clamp(1.5rem, 4vw, 3rem);
+	background: var(--wp--preset--color--dark-green, #1e3d2f);
+}
+
+.vvm-landing-band .vvm-landing-band__text {
+	flex: 1 1 22rem;
+	max-width: 30rem;
+	margin: 0;
+	color: #fff;
+	font-family: var(--wp--preset--font-family--display-serif);
+	font-size: clamp(1.25rem, 1rem + 0.8vw, 1.6rem);
+	font-style: italic;
+	line-height: 1.35;
+}
+
+.vvm-landing-band .wp-block-buttons {
+	margin: 0;
+}
+
+/* Testimonial: gold band on top, cream text half and photo half, exactly
+   50/50 and full height. */
+.vvm-landing-quote {
+	border-top: var(--vvm-landing-band);
+	background: var(--vvm-landing-cream) !important;
+}
+
+.vvm-landing-quote .split-content,
+.vvm-landing-team .split-content {
+	--split-content-inline-gap: 0;
+	--split-content-media-overhang: 0px;
+}
+
+.vvm-landing-quote .split-content .split-content__media-frame,
+.vvm-landing-team .split-content .split-content__media-frame {
+	height: 100%;
+	min-height: clamp(20rem, 29vw, 28rem);
+	aspect-ratio: auto;
+	border-radius: 0;
+}
+
+.vvm-landing-quote .split-content__content-flow,
+.vvm-landing-team .split-content__content-flow {
+	max-width: 38rem;
+	padding: clamp(2.5rem, 5vw, 4rem) clamp(1.5rem, 5vw, 4.5rem) !important;
+}
+
+.vvm-landing-quote .vvm-landing-quote__name {
+	color: var(--vvm-landing-gold-text);
+	font-size: 0.72rem;
+	font-weight: 500;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+}
+
+/* Who you'll work with: photo filling the left half, text on dark green. */
+.vvm-landing-team {
+	padding-block: 0;
+}
+
+.vvm-landing-team .split-content__media-frame {
+	background: #2c4a3b;
+}
+
+.vvm-landing-team .wp-block-heading.vvm-landing-label {
+	color: var(--vvm-landing-gold-on-dark) !important;
+}
+
+.vvm-landing-team h2.wp-block-heading {
+	color: #fff;
+}
+
+.vvm-landing-team p {
+	color: #e6e0d2;
+}
+
+@media (max-width: 781px) {
+	.vvm-landing-quote .split-content .split-content__media-frame {
+		min-height: 0;
+		aspect-ratio: 481 / 420;
+	}
+
+	.vvm-landing-team .split-content .split-content__media-frame {
+		min-height: 0;
+		aspect-ratio: 4 / 5;
+	}
+}
+
+/* Good to know: a white box with a gold line on top and a soft shadow. */
+.vvm-landing-faq {
+	padding-block: clamp(3rem, 6vw, 4.5rem);
+}
+
+.vvm-landing-faq .vvm-landing-faq__box {
+	max-width: 52rem;
+	margin-inline: auto !important;
+	padding: clamp(1.75rem, 4vw, 3rem) clamp(1.25rem, 4vw, 3.25rem);
+	border-top: 3px solid var(--wp--preset--color--gold, #c4922a);
+	background: #fff;
+	box-shadow: var(--vvm-landing-shadow);
+}
+
+.vvm-landing-faq .vvm-landing-faq__box > .wp-block-heading {
+	margin: 0 0 0.25rem;
+}
+
+.vvm-landing-faq .vvm-landing-faq__box > p {
+	margin: 0 0 var(--wp--preset--spacing--md);
+	font-size: 0.875rem;
+}
+
+.vvm-landing-faq .vvm-landing-faq__box .vvm-faq {
+	max-width: none;
+}
+
+/* Enquiry form: one white box with a shadow, a green panel on the left
+   (label, heading, line, three numbered steps, a phone line) and the
+   fields on the right. */
+.vvm-landing-section.vvm-landing-form {
+	padding-block: clamp(3rem, 6vw, 4.5rem);
+	background: var(--vvm-landing-cream) !important;
+}
+
+.vvm-landing-form .vvm-landing-form__box {
+	max-width: 68rem;
+	margin: 0 auto !important;
+	gap: 0 !important;
+	align-items: stretch !important;
+	background: #fff;
+	box-shadow: var(--vvm-landing-shadow);
+}
+
+.vvm-landing-form .vvm-landing-form__panel,
+.vvm-landing-form .vvm-landing-form__fields {
+	box-sizing: border-box;
+}
+
+.vvm-landing-form .vvm-landing-form__panel {
+	flex: 0 0 38% !important;
+	padding: clamp(2rem, 3.5vw, 3rem) clamp(1.5rem, 3vw, 2.5rem);
+	background: var(--wp--preset--color--dark-green, #1e3d2f);
+	color: #e6e0d2;
+}
+
+.vvm-landing-form .vvm-landing-form__panel .wp-block-heading.vvm-landing-label {
+	color: var(--vvm-landing-gold-on-dark) !important;
+}
+
+.vvm-landing-form .vvm-landing-form__panel h2.wp-block-heading {
+	margin: 0 0 0.5rem;
+	color: #fff;
+	font-size: clamp(1.75rem, 1.3rem + 1.2vw, 2.4rem);
+	line-height: 1.15;
+}
+
+.vvm-landing-form .vvm-landing-form__panel p {
+	margin: 0;
+	color: #d8d2c4;
+	font-size: 0.875rem;
+}
+
+.vvm-landing-form .vvm-landing-steps {
+	margin: 1.75rem 0 0;
+	padding: 0;
+	list-style: none;
+	counter-reset: vvm-landing-step;
+}
+
+.vvm-landing-form .vvm-landing-steps li {
+	position: relative;
+	font-family: var(--wp--preset--font-family--refined-sans);
+	margin: 0 0 1.25rem;
+	padding-left: 2.5rem;
+	color: #d8d2c4;
+	font-size: 0.8rem;
+	line-height: 1.55;
+	counter-increment: vvm-landing-step;
+}
+
+.vvm-landing-form .vvm-landing-steps li::before {
+	content: counter(vvm-landing-step);
+	position: absolute;
+	top: -0.2rem;
+	left: 0;
+	color: var(--vvm-landing-gold-on-dark);
+	font-family: var(--wp--preset--font-family--display-serif);
+	font-size: 1.9rem;
+	line-height: 1;
+}
+
+.vvm-landing-form .vvm-landing-steps strong {
+	display: block;
+	margin-bottom: 0.15rem;
+	color: #fff;
+	font-size: 0.85rem;
+	font-weight: 600;
+}
+
+.vvm-landing-form .vvm-landing-form__panel .vvm-landing-form__contact {
+	margin-top: 1.5rem;
+	padding-top: 1.25rem;
+	border-top: 1px solid rgb(212 175 80 / 0.4);
+	line-height: 1.8;
+}
+
+.vvm-landing-form .vvm-landing-form__contact a {
+	color: var(--vvm-landing-gold-on-dark) !important;
+	text-decoration: none !important;
+}
+
+.vvm-landing-form .vvm-landing-form__contact a:is(:hover, :focus-visible) {
+	text-decoration: underline;
+}
+
+.vvm-landing-form .vvm-landing-form__fields {
+	padding: clamp(1.5rem, 3.5vw, 3rem) clamp(1.25rem, 3vw, 2.5rem);
+}
+
+.vvm-landing-form .vvm-landing-form__fields .vvm-landing-form-block {
+	max-width: none;
+	margin: 0;
+}
+
+.vvm-landing-form .vvm-landing-form__fields .vvm-contact-form {
+	padding: 0;
+	background: transparent;
+	box-shadow: none;
+}
+
+.vvm-landing-form .vvm-contact-form :is(input:not([type="submit"], [type="checkbox"], [type="radio"]), select, textarea) {
+	border: 1px solid #d9cfb8;
+	background-color: #faf7f0;
+}
+
+.vvm-landing-form .vvm-contact-form textarea {
+	max-height: 8rem;
+}
+
+@media (max-width: 781px) {
+	.vvm-landing-form .vvm-landing-form__panel {
+		flex-basis: 100% !important;
+	}
+
+	.vvm-landing-hero .vvm-landing-hero__buttons .wp-block-button__link {
+		padding-inline: 1.1rem;
+		font-size: 0.75rem;
+	}
+
+	.vvm-landing-tiles .vvm-card-grid__card-content {
+		margin-inline: 0.4rem;
+		padding: 0.9rem 0.8rem 1rem;
+	}
+}
+
+/* Phones: a bar fixed to the bottom of the screen with "Plan your retreat"
+   and WhatsApp. Hidden from tablets up. */
+.vvm-landing-mobile-bar {
+	display: none;
+}
+
+@media (max-width: 781px) {
+	.vvm-landing-mobile-bar {
+		position: fixed;
+		right: 0;
+		bottom: 0;
+		left: 0;
+		z-index: 90;
+		display: block;
+		margin: 0 !important;
+		padding: 0.6rem 0.75rem calc(0.6rem + env(safe-area-inset-bottom));
+		background: var(--wp--preset--color--dark-green, #1e3d2f);
+		box-shadow: 0 -6px 20px rgb(0 0 0 / 0.18);
+	}
+
+	.vvm-landing-mobile-bar .wp-block-buttons {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0.6rem;
+		margin: 0;
+	}
+
+	.vvm-landing-mobile-bar .wp-block-button,
+	.vvm-landing-mobile-bar .wp-block-button__link {
+		width: 100%;
+		margin: 0;
+	}
+
+	.vvm-landing-mobile-bar .wp-block-button__link {
+		padding: 0.8rem 0.5rem;
+		font-size: 0.72rem;
+		text-align: center;
+		white-space: nowrap;
+	}
+
+	.vvm-landing-mobile-bar .wp-block-button.is-style-outline .wp-block-button__link {
+		border: 1px solid #fbf8f2;
+		background: transparent;
+		color: #fbf8f2;
+	}
+
+	/* Keep the footer clear of the bar. */
+	body:has(.vvm-landing-mobile-bar) .wp-site-blocks {
+		padding-bottom: 4.25rem;
+	}
+}
+
+/* Buttons at the mock's size: small capitals, not the large hero size. */
+.vvm-landing-hero .vvm-landing-hero__buttons .wp-block-button__link,
+.vvm-landing-band .wp-block-button__link {
+	padding: 0.95rem 1.6rem;
+	font-size: 0.78rem;
+	letter-spacing: 0.14em;
+	line-height: 1.2;
+}
+
+/* Natalie's portrait: keep her face in frame when the photo is cropped. */
+.vvm-landing-team .split-content__media-frame img {
+	object-position: center 20%;
 }

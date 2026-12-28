@@ -125,7 +125,13 @@ function gutenberg_lab_blocks_get_villa_ids_by_term( $taxonomy, $term, $order = 
 	// would drop them). usort is stable on PHP 8, so ties keep name order.
 	$prices = array();
 	foreach ( $ids as $id ) {
-		$price         = get_post_meta( $id, 'villa_search_starting_price_usd', true );
+		// A landing page price (see the villa's "Landing page price") wins.
+		$price   = get_post_meta( $id, 'villa_search_starting_price_usd', true );
+		$landing = preg_replace( '/[^\d.]/', '', (string) get_post_meta( $id, 'villa_card_landing_price', true ) );
+		if ( is_numeric( $landing ) && (float) $landing > 0 ) {
+			$price = $landing;
+		}
+
 		$prices[ $id ] = is_numeric( $price ) && (float) $price > 0 ? (float) $price : null;
 	}
 

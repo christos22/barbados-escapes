@@ -8,15 +8,21 @@
  * Gutenberg content: editors change, reorder or hide sections in the editor.
  *
  * Content array keys (each section is optional; leave one out to skip it):
- *   hero        headline, subline, button_label, button_anchor, image
- *   intro       paragraphs[]
- *   features    [ heading, paragraphs[], image ]...
- *   villas      heading, line, taxonomy, term, order, enquiry_url
- *   experiences heading, tiles[ title, text, image ], line
+ *   hero        headline, subline, button_label, button_anchor,
+ *               secondary_label, secondary_anchor, image
+ *   intro       paragraphs[], link_label, link_anchor
+ *   features    [ label, heading, paragraphs[], link_label, link_anchor, image ]...
+ *   villas      label, heading, line, anchor, taxonomy, term, order, enquiry_url
+ *   experiences label, heading, tiles[ title, text, image ], line,
+ *               line_button_label, line_button_anchor
  *   quote       headline, quote, name, image, image_link
- *   team        heading, paragraphs[], image
- *   faq         heading, items[ question, answer ]
- *   form        anchor, heading, line, form_slug
+ *   team        label, heading, paragraphs[], image
+ *   faq         heading, line, items[ question, answer ]
+ *   form        anchor, label, heading, line, steps[ title, text ],
+ *               contact_html, form_slug
+ *   mobile_bar  [ label, url ]... (phones only, fixed to the bottom)
+ *
+ * Anchors and links take a bare anchor name ("plan-your-retreat") or a URL.
  *
  * "image" is optional everywhere: array( 'id' => attachment ID, 'url' => ...,
  * 'alt' => ... ). Without it the section's photo is picked in the editor.
@@ -182,7 +188,134 @@ function gutenberg_lab_blocks_landing_image_attrs( $image ) {
 }
 
 /**
+ * The small gold capitals label above a heading (the Collections "h4" label).
+ *
+ * @param string $text  Label text (plain).
+ * @param string $align Optional text alignment.
+ * @return string
+ */
+function gutenberg_lab_blocks_landing_label( $text, $align = '' ) {
+	$attrs = array(
+		'level'     => 4,
+		'textColor' => 'gold',
+		'className' => 'h4 vvm-landing-label',
+	);
+	$class = 'wp-block-heading';
+
+	if ( $align ) {
+		$attrs['textAlign'] = $align;
+		$class             .= ' has-text-align-' . $align;
+	}
+
+	return gutenberg_lab_blocks_landing_block(
+		'heading',
+		$attrs,
+		sprintf( '<h4 class="%1$s h4 vvm-landing-label has-gold-color has-text-color">%2$s</h4>', esc_attr( $class ), esc_html( $text ) )
+	);
+}
+
+/**
+ * A row of buttons. Each button: label, url, style (a block style slug such as
+ * "outline", "vvm-link-primary"; empty for the default gold button).
+ *
+ * @param array<int, array<string, string>> $buttons Buttons.
+ * @param string                            $class   Optional class on the row.
+ * @return string
+ */
+function gutenberg_lab_blocks_landing_buttons( $buttons, $class = '' ) {
+	$inner = '';
+
+	foreach ( $buttons as $button ) {
+		if ( empty( $button['label'] ) ) {
+			continue;
+		}
+
+		$style = $button['style'] ?? '';
+		$attrs = $style ? array( 'className' => 'is-style-' . $style ) : array();
+		$inner .= gutenberg_lab_blocks_landing_block(
+			'button',
+			$attrs,
+			sprintf(
+				'<div class="wp-block-button%1$s"><a class="wp-block-button__link wp-element-button" href="%2$s">%3$s</a></div>',
+				$style ? ' is-style-' . esc_attr( $style ) : '',
+				esc_url( $button['url'] ?? '#' ),
+				esc_html( $button['label'] )
+			)
+		);
+	}
+
+	if ( '' === $inner ) {
+		return '';
+	}
+
+	return gutenberg_lab_blocks_landing_block(
+		'buttons',
+		$class ? array( 'className' => $class ) : array(),
+		'<div class="wp-block-buttons' . ( $class ? ' ' . esc_attr( $class ) : '' ) . '">' . $inner . '</div>'
+	);
+}
+
+/**
+ * A core group (div) with a class, holding inner blocks.
+ *
+ * @param string $class_name Class.
+ * @param string $inner      Inner blocks.
+ * @return string
+ */
+function gutenberg_lab_blocks_landing_group( $class_name, $inner ) {
+	return gutenberg_lab_blocks_landing_block(
+		'group',
+		array(
+			'className' => $class_name,
+			'layout'    => array( 'type' => 'default' ),
+		),
+		'<div class="wp-block-group ' . esc_attr( $class_name ) . '">' . $inner . '</div>'
+	);
+}
+
+/**
+ * Core columns: one entry per column, each an array( class, inner ).
+ *
+ * @param string                     $class_name Class on the columns block.
+ * @param array<int, array{0:string,1:string}> $columns Columns.
+ * @return string
+ */
+function gutenberg_lab_blocks_landing_columns( $class_name, $columns ) {
+	$inner = '';
+
+	foreach ( $columns as $column ) {
+		$inner .= gutenberg_lab_blocks_landing_block(
+			'column',
+			array( 'className' => $column[0] ),
+			'<div class="wp-block-column ' . esc_attr( $column[0] ) . '">' . $column[1] . '</div>'
+		);
+	}
+
+	return gutenberg_lab_blocks_landing_block(
+		'columns',
+		array( 'className' => $class_name ),
+		'<div class="wp-block-columns ' . esc_attr( $class_name ) . '">' . $inner . '</div>'
+	);
+}
+
+/**
+ * "#anchor" for a bare anchor name, or the value as given for a full URL.
+ *
+ * @param string $target Anchor name or URL.
+ * @return string
+ */
+function gutenberg_lab_blocks_landing_href( $target ) {
+	$target = (string) $target;
+
+	return preg_match( '~^(#|/|https?:|tel:|mailto:)~', $target ) ? $target : '#' . $target;
+}
+
+/**
  * Builds the full page markup.
+ *
+ * Layout follows Natalie's 28 Dec 2026 design: Collections-style feature
+ * blocks, a dark villa slider, caption-card tiles, 50/50 photo sections and a
+ * form with a side panel.
  *
  * @param array<string, mixed> $content See the file header.
  * @return string
@@ -190,27 +323,25 @@ function gutenberg_lab_blocks_landing_image_attrs( $image ) {
 function gutenberg_lab_blocks_get_landing_page_markup( $content ) {
 	$markup = '';
 
-	// 1. Hero: the site's Media Panel shell, with the photo picked in the editor.
+	// 1. Hero: the site's Media Panel shell, a gold button and an outline one.
 	if ( ! empty( $content['hero'] ) ) {
 		$hero  = $content['hero'];
 		$inner = gutenberg_lab_blocks_landing_heading( $hero['headline'], 1 );
 		$inner .= gutenberg_lab_blocks_landing_paragraph( esc_html( $hero['subline'] ) );
-
-		if ( ! empty( $hero['button_label'] ) ) {
-			$inner .= gutenberg_lab_blocks_landing_block(
-				'buttons',
-				array(),
-				'<div class="wp-block-buttons">' . gutenberg_lab_blocks_landing_block(
-					'button',
-					array(),
-					sprintf(
-						'<div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="#%1$s">%2$s</a></div>',
-						esc_attr( $hero['button_anchor'] ?? 'enquire' ),
-						esc_html( $hero['button_label'] )
-					)
-				) . '</div>'
-			);
-		}
+		$inner .= gutenberg_lab_blocks_landing_buttons(
+			array(
+				array(
+					'label' => $hero['button_label'] ?? '',
+					'url'   => gutenberg_lab_blocks_landing_href( $hero['button_anchor'] ?? 'enquire' ),
+				),
+				array(
+					'label' => $hero['secondary_label'] ?? '',
+					'url'   => gutenberg_lab_blocks_landing_href( $hero['secondary_anchor'] ?? '' ),
+					'style' => 'outline',
+				),
+			),
+			'vvm-landing-hero__buttons'
+		);
 
 		$markup .= gutenberg_lab_blocks_landing_block(
 			'gutenberg-lab-blocks/media-panel',
@@ -227,40 +358,73 @@ function gutenberg_lab_blocks_get_landing_page_markup( $content ) {
 		);
 	}
 
-	// 2. Intro: short gold line, then the opening paragraphs. The gold wave
-	// under it comes from the theme CSS (.vvm-landing-intro::after).
+	// 2. Intro: the opening statement on the left under a short gold line, and
+	// the paragraph on the right after a thin gold line, with a link under it.
 	if ( ! empty( $content['intro'] ) ) {
-		$paragraphs = (array) $content['intro']['paragraphs'];
+		$intro      = $content['intro'];
+		$paragraphs = (array) $intro['paragraphs'];
 		$lead       = array_shift( $paragraphs );
-		$inner      = gutenberg_lab_blocks_landing_gold_rule();
-		$inner     .= gutenberg_lab_blocks_landing_block(
+		$left       = gutenberg_lab_blocks_landing_gold_rule();
+		$left      .= gutenberg_lab_blocks_landing_block(
 			'paragraph',
-			array(
-				'align'     => 'center',
-				'className' => 'vvm-landing-intro__lead',
-			),
-			'<p class="has-text-align-center vvm-landing-intro__lead">' . esc_html( $lead ) . '</p>'
+			array( 'className' => 'vvm-landing-intro__lead' ),
+			'<p class="vvm-landing-intro__lead">' . esc_html( $lead ) . '</p>'
 		);
-		$inner .= gutenberg_lab_blocks_landing_paragraphs( $paragraphs, 'center' );
+		$right      = gutenberg_lab_blocks_landing_paragraphs( $paragraphs );
 
-		$markup .= gutenberg_lab_blocks_landing_section( 'vvm-landing-intro', $inner );
+		if ( ! empty( $intro['link_label'] ) ) {
+			$right .= gutenberg_lab_blocks_landing_buttons(
+				array(
+					array(
+						'label' => $intro['link_label'],
+						'url'   => gutenberg_lab_blocks_landing_href( $intro['link_anchor'] ?? 'enquire' ),
+						'style' => 'vvm-link-primary',
+					),
+				)
+			);
+		}
+
+		$markup .= gutenberg_lab_blocks_landing_section(
+			'vvm-landing-intro',
+			gutenberg_lab_blocks_landing_columns(
+				'vvm-landing-intro__columns',
+				array(
+					array( 'vvm-landing-intro__statement', $left ),
+					array( 'vvm-landing-intro__body', $right ),
+				)
+			),
+			array( 'backgroundColor' => 'ivory' )
+		);
 	}
 
-	// 3. Feature blocks: Split Content, photo side alternating.
+	// 3. Feature blocks: the Collections "feature" layout (photo edge to edge,
+	// white text box on cream, gold band between blocks), photo side alternating.
 	if ( ! empty( $content['features'] ) ) {
 		$features = '';
 		foreach ( array_values( $content['features'] ) as $index => $feature ) {
-			$inner  = gutenberg_lab_blocks_landing_gold_rule();
+			$inner = ! empty( $feature['label'] ) ? gutenberg_lab_blocks_landing_label( $feature['label'] ) : '';
 			$inner .= gutenberg_lab_blocks_landing_heading( $feature['heading'], 2 );
 			$inner .= gutenberg_lab_blocks_landing_paragraphs( $feature['paragraphs'] );
+
+			if ( ! empty( $feature['link_label'] ) ) {
+				$inner .= gutenberg_lab_blocks_landing_buttons(
+					array(
+						array(
+							'label' => $feature['link_label'],
+							'url'   => gutenberg_lab_blocks_landing_href( $feature['link_anchor'] ?? '' ),
+							'style' => 'vvm-link-primary',
+						),
+					)
+				);
+			}
 
 			$features .= gutenberg_lab_blocks_landing_block(
 				'gutenberg-lab-blocks/split-content',
 				array(
 					'className'            => 'vvm-landing-feature',
+					'layoutStyle'          => 'feature',
 					'mediaPositionDesktop' => 0 === $index % 2 ? 'left' : 'right',
-					'mediaOnEdge'          => false,
-					'sectionHeight'        => 'small',
+					'mediaOnEdge'          => true,
 				) + gutenberg_lab_blocks_landing_image_attrs( $feature['image'] ?? null ),
 				$inner
 			);
@@ -269,11 +433,13 @@ function gutenberg_lab_blocks_get_landing_page_markup( $content ) {
 		$markup .= gutenberg_lab_blocks_landing_section( 'vvm-landing-features', $features );
 	}
 
-	// 4. Villas by tag: every villa with the tag, highest price first.
+	// 4. Villas by tag on the dark green band: label, heading and line on the
+	// left, arrows top right, every villa with the tag, highest price first.
 	if ( ! empty( $content['villas'] ) ) {
 		$villas = $content['villas'];
-		$inner  = gutenberg_lab_blocks_landing_heading( $villas['heading'], 2, 'center' );
-		$inner .= gutenberg_lab_blocks_landing_paragraph( esc_html( $villas['line'] ), 'center' );
+		$inner  = ! empty( $villas['label'] ) ? gutenberg_lab_blocks_landing_label( $villas['label'] ) : '';
+		$inner .= gutenberg_lab_blocks_landing_heading( $villas['heading'], 2 );
+		$inner .= gutenberg_lab_blocks_landing_paragraph( esc_html( $villas['line'] ) );
 		$inner .= gutenberg_lab_blocks_landing_block(
 			'gutenberg-lab-blocks/card-grid',
 			array(
@@ -293,10 +459,19 @@ function gutenberg_lab_blocks_get_landing_page_markup( $content ) {
 			''
 		);
 
-		$markup .= gutenberg_lab_blocks_landing_section( 'vvm-landing-villas', $inner, array( 'backgroundColor' => 'light-gold' ) );
+		$extra = array(
+			'backgroundColor' => 'dark-green',
+			'textColor'       => 'white',
+		);
+		if ( ! empty( $villas['anchor'] ) ) {
+			$extra['anchor'] = $villas['anchor'];
+		}
+
+		$markup .= gutenberg_lab_blocks_landing_section( 'vvm-landing-villas', $inner, $extra );
 	}
 
-	// 5. Experiences: image tiles with a short line under each.
+	// 5. Experiences: portrait photo tiles with white caption cards over their
+	// bottom edge, then a green band with a button.
 	if ( ! empty( $content['experiences'] ) ) {
 		$experiences = $content['experiences'];
 		$cards       = '';
@@ -316,38 +491,44 @@ function gutenberg_lab_blocks_get_landing_page_markup( $content ) {
 			);
 		}
 
-		$inner  = gutenberg_lab_blocks_landing_heading( $experiences['heading'], 2, 'center' );
+		$inner  = ! empty( $experiences['label'] ) ? gutenberg_lab_blocks_landing_label( $experiences['label'], 'center' ) : '';
+		$inner .= gutenberg_lab_blocks_landing_heading( $experiences['heading'], 2, 'center' );
 		$inner .= gutenberg_lab_blocks_landing_block(
 			'gutenberg-lab-blocks/card-grid',
 			array(
 				'className'  => 'vvm-landing-tiles',
 				'columns'    => '4',
-				'mediaRatio' => 'square',
+				'mediaRatio' => 'portrait',
 			),
 			$cards
 		);
 
 		if ( ! empty( $experiences['line'] ) ) {
-			$inner .= gutenberg_lab_blocks_landing_block(
+			$band = gutenberg_lab_blocks_landing_block(
 				'paragraph',
-				array(
-					'align'     => 'center',
-					'className' => 'vvm-landing-note',
-				),
-				'<p class="has-text-align-center vvm-landing-note">' . esc_html( $experiences['line'] ) . '</p>'
+				array( 'className' => 'vvm-landing-band__text' ),
+				'<p class="vvm-landing-band__text">' . esc_html( $experiences['line'] ) . '</p>'
 			);
+			$band .= gutenberg_lab_blocks_landing_buttons(
+				array(
+					array(
+						'label' => $experiences['line_button_label'] ?? '',
+						'url'   => gutenberg_lab_blocks_landing_href( $experiences['line_button_anchor'] ?? 'enquire' ),
+					),
+				)
+			);
+			$inner .= gutenberg_lab_blocks_landing_group( 'vvm-landing-band', $band );
 		}
 
-		$markup .= gutenberg_lab_blocks_landing_section( 'vvm-landing-experiences', $inner );
+		$markup .= gutenberg_lab_blocks_landing_section( 'vvm-landing-experiences', $inner, array( 'backgroundColor' => 'ivory' ) );
 	}
 
-	// 6. Testimonial: quote on the left (gold line, five gold stars, headline,
-	// words, name) on a light band; photo on the right running the band's full
-	// height out to the page edge, linked to the villa. On phones it sits below.
+	// 6. Testimonial: five gold stars, headline, words and name on cream on the
+	// left; the photo fills the right half, linked to the villa. On phones the
+	// photo sits below.
 	if ( ! empty( $content['quote'] ) ) {
 		$quote = $content['quote'];
-		$inner = gutenberg_lab_blocks_landing_gold_rule();
-		$inner .= gutenberg_lab_blocks_landing_block(
+		$inner = gutenberg_lab_blocks_landing_block(
 			'paragraph',
 			array( 'className' => 'vvm-landing-quote__stars' ),
 			'<p class="vvm-landing-quote__stars"><span aria-hidden="true">★★★★★</span><span class="screen-reader-text">' . esc_html__( 'Five stars', 'gutenberg-lab-blocks' ) . '</span></p>'
@@ -383,10 +564,12 @@ function gutenberg_lab_blocks_get_landing_page_markup( $content ) {
 		);
 	}
 
-	// 7. Who you'll work with: portrait beside text on the dark green band.
+	// 7. Who you'll work with: portrait filling the left half, text on the
+	// dark green band on the right.
 	if ( ! empty( $content['team'] ) ) {
 		$team   = $content['team'];
-		$inner  = gutenberg_lab_blocks_landing_heading( $team['heading'], 2 );
+		$inner  = ! empty( $team['label'] ) ? gutenberg_lab_blocks_landing_label( $team['label'] ) : '';
+		$inner .= gutenberg_lab_blocks_landing_heading( $team['heading'], 2 );
 		$inner .= gutenberg_lab_blocks_landing_paragraphs( $team['paragraphs'] );
 
 		$markup .= gutenberg_lab_blocks_landing_section(
@@ -394,10 +577,9 @@ function gutenberg_lab_blocks_get_landing_page_markup( $content ) {
 			gutenberg_lab_blocks_landing_block(
 				'gutenberg-lab-blocks/split-content',
 				array(
-					'className'            => 'vvm-landing-feature vvm-landing-team__split',
+					'className'            => 'vvm-landing-team__split',
 					'mediaPositionDesktop' => 'left',
-					'mediaWidth'           => '25',
-					'mediaOnEdge'          => false,
+					'mediaOnEdge'          => true,
 					'sectionHeight'        => 'small',
 				) + gutenberg_lab_blocks_landing_image_attrs( $team['image'] ?? null ),
 				$inner
@@ -409,7 +591,8 @@ function gutenberg_lab_blocks_get_landing_page_markup( $content ) {
 		);
 	}
 
-	// 8. Good to know: questions and answers, with FAQ schema from the same text.
+	// 8. Good to know: a white box with a gold line on top, questions and
+	// answers inside, with FAQ schema from the same text.
 	if ( ! empty( $content['faq'] ) ) {
 		$faq   = $content['faq'];
 		$items = '';
@@ -423,30 +606,81 @@ function gutenberg_lab_blocks_get_landing_page_markup( $content ) {
 			);
 		}
 
-		$inner  = gutenberg_lab_blocks_landing_heading( $faq['heading'], 2, 'center' );
-		$inner .= gutenberg_lab_blocks_landing_block( 'gutenberg-lab-blocks/faq', array(), $items );
+		$box  = gutenberg_lab_blocks_landing_heading( $faq['heading'], 2, 'center' );
+		$box .= ! empty( $faq['line'] ) ? gutenberg_lab_blocks_landing_paragraph( esc_html( $faq['line'] ), 'center' ) : '';
+		$box .= gutenberg_lab_blocks_landing_block( 'gutenberg-lab-blocks/faq', array(), $items );
 
-		$markup .= gutenberg_lab_blocks_landing_section( 'vvm-landing-faq', $inner );
+		$markup .= gutenberg_lab_blocks_landing_section( 'vvm-landing-faq', gutenberg_lab_blocks_landing_group( 'vvm-landing-faq__box', $box ), array( 'backgroundColor' => 'ivory' ) );
 	}
 
-	// 9. Enquiry form: picked by slug so the page works on every environment.
+	// 9. Enquiry form in a white box, with a green panel on the left: label,
+	// heading, line, numbered steps and a phone line. The form is picked by
+	// slug so the page works on every environment.
 	if ( ! empty( $content['form'] ) ) {
-		$form   = $content['form'];
-		$inner  = gutenberg_lab_blocks_landing_heading( $form['heading'], 2, 'center' );
-		$inner .= gutenberg_lab_blocks_landing_paragraph( esc_html( $form['line'] ), 'center' );
-		$inner .= gutenberg_lab_blocks_landing_block(
+		$form  = $content['form'];
+		$panel = ! empty( $form['label'] ) ? gutenberg_lab_blocks_landing_label( $form['label'] ) : '';
+		$panel .= gutenberg_lab_blocks_landing_heading( $form['heading'], 2 );
+		$panel .= gutenberg_lab_blocks_landing_paragraph( esc_html( $form['line'] ) );
+
+		if ( ! empty( $form['steps'] ) ) {
+			$steps = '';
+			foreach ( $form['steps'] as $step ) {
+				$steps .= gutenberg_lab_blocks_landing_block(
+					'list-item',
+					array(),
+					'<li><strong>' . esc_html( $step['title'] ) . '</strong> ' . esc_html( $step['text'] ) . '</li>'
+				);
+			}
+			$panel .= gutenberg_lab_blocks_landing_block(
+				'list',
+				array(
+					'ordered'   => true,
+					'className' => 'vvm-landing-steps',
+				),
+				'<ol class="wp-block-list vvm-landing-steps">' . $steps . '</ol>'
+			);
+		}
+
+		if ( ! empty( $form['contact_html'] ) ) {
+			$panel .= gutenberg_lab_blocks_landing_block(
+				'paragraph',
+				array( 'className' => 'vvm-landing-form__contact' ),
+				'<p class="vvm-landing-form__contact">' . $form['contact_html'] . '</p>'
+			);
+		}
+
+		$form_column = gutenberg_lab_blocks_landing_block(
 			'gutenberg-lab-blocks/landing-form',
 			array( 'formSlug' => $form['form_slug'] ?? '' )
 		);
 
 		$markup .= gutenberg_lab_blocks_landing_section(
 			'vvm-landing-form',
-			$inner,
+			gutenberg_lab_blocks_landing_columns(
+				'vvm-landing-form__box',
+				array(
+					array( 'vvm-landing-form__panel', $panel ),
+					array( 'vvm-landing-form__fields', $form_column ),
+				)
+			),
 			array(
 				'anchor'          => $form['anchor'] ?? 'enquire',
 				'backgroundColor' => 'light-gold',
 			)
 		);
+	}
+
+	// Phones: a bar fixed to the bottom of the screen with two buttons.
+	if ( ! empty( $content['mobile_bar'] ) ) {
+		$buttons = array();
+		foreach ( (array) $content['mobile_bar'] as $index => $button ) {
+			$buttons[] = array(
+				'label' => $button['label'] ?? '',
+				'url'   => gutenberg_lab_blocks_landing_href( $button['url'] ?? '' ),
+				'style' => 0 === $index ? '' : 'outline',
+			);
+		}
+		$markup .= gutenberg_lab_blocks_landing_group( 'vvm-landing-mobile-bar', gutenberg_lab_blocks_landing_buttons( $buttons ) );
 	}
 
 	return $markup;

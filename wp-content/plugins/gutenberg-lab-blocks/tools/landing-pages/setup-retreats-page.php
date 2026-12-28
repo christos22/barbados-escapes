@@ -42,12 +42,20 @@ $page_slug = 'barbados-retreat-villas';
 // "matched" lines: each name must point at the right villa.
 // 17 Dec: Seascape added, "Kaiso" on its own removed (Kaiso and Kai stays).
 $launch_villas  = array( 'Kaiso and Kai', 'Seastar House', 'Monkey Hill', 'Ocean Heights', 'Tara House', 'Seascape' );
+// Landing card prices where the cards would otherwise show a smaller-villa
+// rate (Natalie, 28 Dec 2026).
+$landing_prices = array(
+	'Seastar House' => 'From $1,900',
+	'Seascape'      => 'From $1,290',
+);
 $removed_villas = array( 'Kaiso' );
 
 // Natalie's photo list: file in retreats-photos/ => title and alt text.
 // Hero alt text describes the photo she sent (pool edge, not mats on a deck).
 $photos = array(
-	'hero'     => array( 'barbados-retreat-villa-yoga-deck.jpg', 'Barbados Retreat Villa Yoga Deck', 'Two guests relaxing at the edge of a private villa pool' ),
+	// 28 Dec: Natalie's new hero ("Hero 3"). The old hero file stays in the
+	// folder but is no longer used.
+	'hero'     => array( 'barbados-retreat-villa-pool-hero.jpg', 'Barbados Retreat Villa Pool', 'Guest relaxing by a private villa pool in Barbados, with a tray of fresh fruit' ),
 	'feature1' => array( 'barbados-retreat-villa-group-practice-space.jpg', 'Barbados Retreat Villa Group Practice Space', 'Space for a group practice at a Barbados villa' ),
 	'feature2' => array( 'barbados-retreat-villa-group-dining.jpg', 'Barbados Retreat Villa Group Dining', 'Outdoor dining table set for a retreat group in Barbados' ),
 	'feature3' => array( 'barbados-retreat-villa-viewing.jpg', 'Barbados Retreat Villa Viewing', 'Retreat organiser viewing a villa in Barbados' ),
@@ -156,6 +164,20 @@ foreach ( $launch_villas as $villa_name ) {
 		}
 	}
 
+	// 28 Dec: Natalie's prices for the whole property on retreat cards. The
+	// villa's own card price is left alone; an existing value is kept.
+	if ( isset( $landing_prices[ $villa_name ] ) ) {
+		$landing_price = (string) get_post_meta( $villa->ID, 'villa_card_landing_price', true );
+		if ( '' !== $landing_price ) {
+			WP_CLI::log( "Keep landing price \"{$landing_price}\" on {$villa->post_title}" );
+		} else {
+			WP_CLI::log( "{$prefix}Set landing price \"{$landing_prices[ $villa_name ]}\" on {$villa->post_title}" );
+			if ( $apply ) {
+				update_post_meta( $villa->ID, 'villa_card_landing_price', $landing_prices[ $villa_name ] );
+			}
+		}
+	}
+
 	if ( has_term( $tag_slug, 'villa_tag', $villa ) ) {
 		WP_CLI::log( "Keep {$villa->post_title}: already tagged" );
 		continue;
@@ -241,35 +263,50 @@ $content = array(
 	'hero'        => array(
 		'image'         => $images['hero'],
 		'headline'      => 'Private retreat villas in Barbados',
-		'subline'       => 'Room for the whole group to practise, quiet spaces for individual time, and someone on the island looking after everything else.',
-		'button_label'  => 'Plan your retreat',
-		'button_anchor' => 'plan-your-retreat',
+		'subline'          => 'The whole villa for your group. Everything else, handled.',
+		'button_label'     => 'Plan your retreat',
+		'button_anchor'    => 'plan-your-retreat',
+		'secondary_label'  => 'See the villas',
+		'secondary_anchor' => 'retreat-villas',
 	),
 	'intro'       => array(
 		'paragraphs' => array(
 			'Running a retreat is a business. You put down the deposit, you set the price per place, and you answer for everything that happens while your guests are away.',
 			'We handle everything on the ground in Barbados. We help you choose a villa that suits your group and your numbers, plan the week with you, and look after your guests from arrival to departure, so you can put your energy into leading.',
 		),
+		'link_label'  => 'Tell us about your retreat',
+		'link_anchor' => 'plan-your-retreat',
 	),
 	'features'    => array(
 		array(
-			'image'      => $images['feature1'],
+			'image'       => $images['feature1'],
+			'label'       => 'The space',
+			'link_label'  => 'See the villas',
+			'link_anchor' => 'retreat-villas',
 			'heading'    => 'The whole villa is yours',
 			'paragraphs' => array( 'Your group has the house, garden and pool to itself, with no other guests sharing the space. Every villa we recommend has an open area where everyone can practise together and bedrooms with room to rest between sessions. Some have a separate cottage for a teacher who needs space of their own.' ),
 		),
 		array(
-			'image'      => $images['feature2'],
+			'image'       => $images['feature2'],
+			'label'       => 'Looked after',
+			'link_label'  => 'Plan your week with us',
+			'link_anchor' => 'plan-your-retreat',
 			'heading'    => 'We look after the island. You look after the group.',
 			'paragraphs' => array( 'Guests land on different flights, eat in different ways and want different things from their afternoon off. We arrange airport pickups, a chef who plans menus around every diet in the group, and outings across the island. If anything goes wrong during the week, you call us, not a booking line overseas.' ),
 		),
 		array(
-			'image'      => $images['feature3'],
+			'image'       => $images['feature3'],
+			'label'       => 'No surprises',
+			'link_label'  => 'Book a walk-round',
+			'link_anchor' => 'plan-your-retreat',
 			'heading'    => 'See it before you book it',
 			'paragraphs' => array( 'Most retreats sell months before anyone travels, so you need to be sure of the space. We will walk you round in person or on a live video call, and measure the practice area for you.' ),
 		),
 	),
 	'villas'      => array(
+		'label'       => 'Checked for retreats',
 		'heading'     => 'Villas we recommend for retreats',
+		'anchor'      => 'retreat-villas',
 		'line'        => 'Every villa here allows retreats and has been checked for group space, quiet and privacy. Tell us your group size and we will send a quote.',
 		'taxonomy'    => 'villa_tag',
 		'term'        => $tag_slug,
@@ -278,7 +315,8 @@ $content = array(
 		'enquiry_url' => '#plan-your-retreat',
 	),
 	'experiences' => array(
-		'heading' => 'Add to your programme',
+		'label'   => 'Add to your programme',
+		'heading' => 'Everything around the practice',
 		'tiles'   => array(
 			array(
 				'image' => $images['teachers'],
@@ -301,12 +339,15 @@ $content = array(
 				'text'  => 'Time away from the villa, arranged for your group.',
 			),
 		),
-		'line'    => 'Nothing is a fixed package. Tell us what your retreat needs and we will arrange it.',
+		'line'               => 'Nothing is a fixed package. Tell us what your retreat needs and we will arrange it.',
+		'line_button_label'  => 'Tell us what you need',
+		'line_button_anchor' => 'plan-your-retreat',
 	),
 	'quote'       => array(
-		'headline'   => '"We are already booking next year."',
+		// Curly quotes (28 Dec: straight ones showed as ticks).
+		'headline'   => '“We are already booking next year.”',
 		'quote'      => 'Group of 9 ladies on a Pilates / Fitness retreat. We rented the entire villa, cottage as well. It was perfect. From start to finish. Hands down one of the best outdoor spaces I have ever seen.',
-		'name'       => 'April S, Pilates and fitness retreat at Monkey Hill',
+		'name'       => 'April S · Pilates and fitness retreat at Monkey Hill',
 		// Final design (19 Dec): Monkey Hill photo beside the quote, linked to
 		// the villa page.
 		'image'      => $images['quote'],
@@ -314,14 +355,16 @@ $content = array(
 	),
 	'team'        => array(
 		'image'      => $images['team'],
-		'heading'    => 'Who you’ll work with',
+		'label'      => 'Who you’ll work with',
+		'heading'    => 'Natalie Heilling and the team',
 		'paragraphs' => array(
-			'Natalie Heilling founded Barbados Escapes after more than ten years living and working on the island. Before that, she spent twenty years in executive search, working out what people genuinely need. She is a certified life coach through Mindvalley and a Level 3 energy practitioner, certified through Love Healing, so she understands what a group needs from a retreat.',
+			'Natalie founded Barbados Escapes after more than ten years living and working on the island. Before that, she spent twenty years in executive search, working out what people genuinely need. She is a certified life coach through Mindvalley and a Level 3 energy practitioner, so she understands what a group needs from a retreat.',
 			'Natalie and her team help you plan every detail to make sure your retreat is a success. They help you choose the right villa, walk you round it, and are on call throughout your week.',
 		),
 	),
 	'faq'         => array(
 		'heading' => 'Good to know',
+		'line'    => 'The questions organisers ask us most.',
 		'items'   => array(
 			array(
 				'question' => 'Can we see the villa before we book?',
@@ -354,10 +397,37 @@ $content = array(
 		),
 	),
 	'form'        => array(
-		'anchor'    => 'plan-your-retreat',
-		'heading'   => 'Plan your retreat',
-		'line'      => 'Tell us about your group and we will come back with the villas that fit.',
-		'form_slug' => 'retreat-enquiry',
+		'anchor'       => 'plan-your-retreat',
+		'label'        => 'Plan your retreat',
+		'heading'      => 'Tell us about your group',
+		'line'         => 'We will come back with the villas that fit.',
+		'steps'        => array(
+			array(
+				'title' => 'We send you villas that fit',
+				'text'  => 'Matched to your numbers, dates and budget, with the room layouts.',
+			),
+			array(
+				'title' => 'We talk it through',
+				'text'  => 'A call to plan the week and what your group needs.',
+			),
+			array(
+				'title' => 'You see it before you book',
+				'text'  => 'A walk-round in person or on a live video call.',
+			),
+		),
+		'contact_html' => 'Prefer to talk?<br><a href="tel:+12468505656">+1 246 850 5656</a> · <a href="https://wa.me/12468505656">WhatsApp</a>',
+		'form_slug'    => 'retreat-enquiry',
+	),
+	// Phones only: a bar fixed to the bottom of the screen.
+	'mobile_bar'  => array(
+		array(
+			'label' => 'Plan your retreat',
+			'url'   => 'plan-your-retreat',
+		),
+		array(
+			'label' => 'WhatsApp',
+			'url'   => 'https://wa.me/12468505656',
+		),
 	),
 );
 
