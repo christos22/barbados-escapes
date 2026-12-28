@@ -3824,6 +3824,12 @@ body.vvm-has-hero-header:has(.vvm-villa-gallery-hero__stage .is-active > .vvm-vi
 	font-weight: 600;
 }
 
+/* The headings carry the editor's Gold text colour (!important), so match
+   it here. */
+.vvm-footer__eyebrow.has-text-color {
+	color: #dcb75e !important;
+}
+
 .vvm-footer__nav,
 .vvm-footer__legal-nav {
 	margin: 0;
