@@ -5192,3 +5192,20 @@ body.vvm-has-hero-header:has(.vvm-villa-gallery-hero__stage .is-active > .vvm-vi
 .vvm-landing-team .split-content__media-frame img {
 	object-position: center 20%;
 }
+
+/* Hero photo at the mock's 2:1 shape (1080 x 540), at every desktop width.
+   Phones keep a usable height for the headline and buttons. */
+.wp-block-gutenberg-lab-blocks-media-panel.media-panel--height-large.vvm-landing-hero {
+	min-height: max(30rem, 50vw);
+}
+
+/* Intro statement: sized to the column (container units), so it keeps the
+   mock's line breaks ("Running a retreat is a business. You / put down the
+   deposit, you set the / ...") at any screen width. */
+.vvm-landing-intro .vvm-landing-intro__statement {
+	container-type: inline-size;
+}
+
+.vvm-landing-intro .vvm-landing-intro__statement .vvm-landing-intro__lead {
+	font-size: clamp(1.25rem, 5.9cqi, 2.6rem);
+}
