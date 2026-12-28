@@ -5222,3 +5222,27 @@ body.vvm-has-hero-header:has(.vvm-villa-gallery-hero__stage .is-active > .vvm-vi
 		padding: clamp(2rem, 4.5vw, 3.5rem) 5vw;
 	}
 }
+
+/* Who you'll work with: Natalie's photo is a 3:4 portrait, so on desktop it
+   gets a portrait-shaped column (full section height, on the left) instead
+   of half the width, and her whole head and shoulders show. The text takes
+   the rest of the band. Phones stack it as before. */
+@media (min-width: 783px) {
+	.vvm-landing-team .split-content .split-content__grid {
+		grid-template-columns: clamp(16rem, 30vw, 27rem) minmax(0, 1fr) !important;
+	}
+
+	.vvm-landing-team .split-content .split-content__media-frame {
+		height: 100%;
+		min-height: 0;
+		aspect-ratio: 3 / 4;
+	}
+
+	.vvm-landing-team .split-content__content-flow {
+		max-width: 44rem;
+	}
+}
+
+.vvm-landing-team .split-content__media-frame img {
+	object-position: center 30%;
+}
