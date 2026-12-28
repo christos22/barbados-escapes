@@ -5223,23 +5223,30 @@ body.vvm-has-hero-header:has(.vvm-villa-gallery-hero__stage .is-active > .vvm-vi
 	}
 }
 
-/* Who you'll work with: Natalie's photo is a 3:4 portrait, so on desktop it
-   gets a portrait-shaped column (full section height, on the left) instead
-   of half the width, and her whole head and shoulders show. The text takes
-   the rest of the band. Phones stack it as before. */
+/* Who you'll work with: the band is split 50/50 like the other photo
+   sections, so the photo edge lines up with the quote photo above. Natalie's
+   photo is a 3:4 portrait: it runs the full height of the band, set against
+   the centre line with green to its left, so her head and shoulders show.
+   Phones stack it as before. */
 @media (min-width: 783px) {
 	.vvm-landing-team .split-content .split-content__grid {
-		grid-template-columns: clamp(16rem, 30vw, 27rem) minmax(0, 1fr) !important;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+	}
+
+	.vvm-landing-team .split-content .split-content__media {
+		display: flex;
+		justify-content: flex-end;
 	}
 
 	.vvm-landing-team .split-content .split-content__media-frame {
+		width: auto;
 		height: 100%;
-		min-height: 0;
+		min-height: calc(clamp(16rem, 30vw, 27rem) * 4 / 3);
 		aspect-ratio: 3 / 4;
 	}
 
 	.vvm-landing-team .split-content__content-flow {
-		max-width: 44rem;
+		max-width: 40rem;
 	}
 }
 
