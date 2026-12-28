@@ -5193,10 +5193,12 @@ body.vvm-has-hero-header:has(.vvm-villa-gallery-hero__stage .is-active > .vvm-vi
 	object-position: center 20%;
 }
 
-/* Hero photo at the mock's 2:1 shape (1080 x 540), at every desktop width.
-   Phones keep a usable height for the headline and buttons. */
+/* Hero photo at the mock's 2:1 shape (1080 x 540), but never taller than
+   the screen (the header sits over the top of the hero, so the whole hero
+   shows on load). Phones keep a usable height for the headline and buttons. */
 .wp-block-gutenberg-lab-blocks-media-panel.media-panel--height-large.vvm-landing-hero {
-	min-height: max(30rem, 50vw);
+	min-height: min(max(30rem, 50vw), 100vh);
+	min-height: min(max(30rem, 50vw), 100svh);
 }
 
 /* Intro statement: sized to the column (container units), so it keeps the
