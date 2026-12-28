@@ -5214,12 +5214,12 @@ body.vvm-has-hero-header:has(.vvm-villa-gallery-hero__stage .is-active > .vvm-vi
 
 /* Feature blocks on landing pages: the white box sits in the middle of the
    cream half, with the same cream margin on all sides (mock: 432px box in a
-   540px half, 54px each side). The Collections page keeps its own layout,
+   540px half, about 54px on every side). The Collections page keeps its own layout,
    and phones keep the stacked layout. */
 @media (min-width: 1024px) {
 	.vvm-landing-features .wp-block-gutenberg-lab-blocks-split-content.split-content--layout-feature .split-content__content,
 	.vvm-landing-features .wp-block-gutenberg-lab-blocks-split-content.split-content--layout-feature.split-content--desktop-right .split-content__content {
-		padding: clamp(2rem, 4.5vw, 3.5rem) 5vw;
+		padding: clamp(2rem, 4.5vw, 4.5rem);
 	}
 }
 
