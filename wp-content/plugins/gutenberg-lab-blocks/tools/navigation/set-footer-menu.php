@@ -7,8 +7,9 @@
  *
  * First argument: the column, "villas" (Our Villas) or "explore" (Explore).
  * Then one "Label=target" per link, in order. A target that is the slug of a
- * page on this site becomes a page link (its URL follows the page); anything
- * else (such as "/villas/") is kept as a custom URL.
+ * page on this site becomes a page link (its URL follows the page); a slug
+ * with no page becomes "/slug/", and a path or URL (such as "/villas/") is
+ * kept as a custom link.
  *
  * The footer menus are wp_navigation DB posts, found through the footer
  * template part (the navigation block with the vvm-footer__nav--<column>
@@ -119,7 +120,8 @@ foreach ( $items as $item ) {
 		);
 	} else {
 		if ( ! preg_match( '~^(/|https?://)~', $target ) ) {
-			WP_CLI::error( "No page with slug \"{$target}\" on this site. Use a path such as /{$target}/ for a custom link." );
+			WP_CLI::warning( "No page with slug \"{$target}\" on this site: linking to /{$target}/ instead." );
+			$target = '/' . $target . '/';
 		}
 		WP_CLI::log( "  {$label}: custom link {$target}" );
 		$attrs = array(
