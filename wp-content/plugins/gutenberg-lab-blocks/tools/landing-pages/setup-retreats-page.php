@@ -315,7 +315,8 @@ $content = array(
 		'enquiry_url' => '#plan-your-retreat',
 	),
 	'experiences' => array(
-		'label'   => 'Add to your programme',
+		// 30 Dec: Natalie changed the label to "Add to your retreat".
+		'label'   => 'Add to your retreat',
 		'heading' => 'Everything around the practice',
 		'tiles'   => array(
 			array(

@@ -10,6 +10,9 @@
  * Forms are matched by slug. A form that already exists is left alone, so the
  * team's later edits in Contact > Contact Forms are never overwritten. Pass
  * "update" with "apply" to rewrite the fields of existing forms on purpose.
+ * Add one or more form slugs to touch only those forms:
+ *
+ *   wp eval-file .../setup-forms.php apply update retreat-enquiry
  *
  * Retreat enquiries go to Natalie (natalie@barbadosescapes.com). The other
  * forms mail the site admin email. Change a recipient in the form's Mail tab.
@@ -100,11 +103,19 @@ $forms = array(
 			. $field( 'Number of nights', '[select nights include_blank "' . implode( '" "', $retreat_nights ) . '"]' )
 			. $guests
 			. $field( 'Number of bedrooms', '[select bedrooms include_blank "' . implode( '" "', $retreat_bedrooms ) . '"]' )
-			// A blank first option, so no range is sent unless the guest picks one.
-			. $field( 'Budget per person per night (USD, before tax)', '[select budget-per-night include_blank "' . implode( '" "', $retreat_budget_ranges ) . '"]' )
+			// 30 Dec: a short label so it fits one line like "Number of bedrooms",
+			// with the currency note in the first option. first_as_label sends
+			// nothing unless the guest picks a range.
+			. $field( 'Budget per person per night', '[select budget-per-night first_as_label "Choose a range (USD, before tax)" "' . implode( '" "', $retreat_budget_ranges ) . '"]' )
 			. $message . $submit( 'Send enquiry' ),
 	),
 );
+
+// Form slugs named on the command line limit the run to those forms.
+$only = array_values( array_intersect( $cli_args, array_keys( $forms ) ) );
+if ( $only ) {
+	$forms = array_intersect_key( $forms, array_flip( $only ) );
+}
 
 foreach ( $forms as $slug => $form ) {
 	$existing = get_posts(

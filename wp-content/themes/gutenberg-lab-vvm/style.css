@@ -3799,6 +3799,20 @@ body.vvm-has-hero-header:has(.vvm-villa-gallery-hero__stage .is-active > .vvm-vi
 	height: auto;
 }
 
+/* Phones: a smaller footer logo, left-aligned with the links below it
+   (Natalie, 31 Dec 2026). Desktop and the header logo are unchanged. */
+@media (max-width: 781px) {
+	.vvm-footer__logo,
+	.vvm-footer__logo .custom-logo-link {
+		margin-inline: 0 auto;
+		text-align: left;
+	}
+
+	.vvm-footer__logo img {
+		width: min(100%, 11.875rem) !important;
+	}
+}
+
 .vvm-footer__tagline {
 	margin-top: 0;
 	margin-bottom: 0;
