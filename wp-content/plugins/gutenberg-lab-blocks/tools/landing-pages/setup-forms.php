@@ -14,8 +14,9 @@
  *
  *   wp eval-file .../setup-forms.php apply update retreat-enquiry
  *
- * Retreat enquiries go to Natalie (natalie@barbadosescapes.com). The other
- * forms mail the site admin email. Change a recipient in the form's Mail tab.
+ * Every form mails Natalie (natalie@barbadosescapes.com): the retreat form
+ * since 17 Dec, the guest, trade and owner forms since 31 Dec 2026 (Christos).
+ * Change a recipient in the form's Mail tab.
  *
  * @package GutenbergLabBlocks
  */
@@ -71,11 +72,13 @@ $forms = array(
 	'landing-guest-enquiry'  => array(
 		'title'   => 'Landing page: guest enquiry',
 		'subject' => 'Guest enquiry from [_post_title]',
+		'recipient' => 'natalie@barbadosescapes.com',
 		'fields'  => $common_start . $email . $phone . $dates . $guests . $message . $submit( 'Send enquiry' ),
 	),
 	'landing-trade-enquiry'  => array(
 		'title'   => 'Landing page: trade enquiry',
 		'subject' => 'Trade enquiry from [_post_title]',
+		'recipient' => 'natalie@barbadosescapes.com',
 		'fields'  => $common_start
 			. $field( 'Company', '[text* company autocomplete:organization]' )
 			. $email . $phone . $dates . $guests . $message . $submit( 'Send enquiry' ),
@@ -83,6 +86,7 @@ $forms = array(
 	'landing-owner-enquiry'  => array(
 		'title'   => 'Landing page: villa owner enquiry',
 		'subject' => 'Villa owner enquiry from [_post_title]',
+		'recipient' => 'natalie@barbadosescapes.com',
 		'fields'  => $common_start . $email . $phone
 			. $field( 'Villa name and location', '[text* villa-name]' )
 			. $field( 'Bedrooms', '[number bedrooms min:1 max:30]' )

@@ -28,9 +28,8 @@ Every section can be hidden with the existing "Hide this block" toggle.
       - Testimonial: quote on the left, Monkey Hill photo on the right out to
         the page edge, linked to the villa page; name ends "at Monkey Hill".
       To change the dropdowns later, edit the form in Contact > Contact Forms.
-- [x] Who receives retreat enquiries: natalie@barbadosescapes.com (Christos,
-      17 Dec). The retreat form is set up with it; the guest, trade and owner
-      forms still mail the site admin email.
+- [x] Who receives enquiries: natalie@barbadosescapes.com for the retreat form
+      (Christos, 17 Dec) and the guest, trade and owner forms (31 Dec).
 - [x] Photos: Natalie's 9 photos (Drive folder, 17 Dec) are in
       `retreats-photos/` and the page script imports them with her titles and
       alt text. She may replace the taxi (Transfers) photo: swap it in the
