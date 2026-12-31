@@ -434,7 +434,7 @@ $content = array(
 
 $seo = array(
 	'landing_seo_title'       => 'Retreat Villas in Barbados | Barbados Escapes',
-	'landing_seo_description' => 'Private villas in Barbados for yoga retreats, wellness retreats and company workshops. The whole villa for your group, with transfers, chefs and outings arranged on the island.',
+	'landing_seo_description' => 'Private villas in Barbados for yoga and wellness retreats and company workshops. The whole villa for your group, with transfers, chefs and outings arranged.',
 );
 
 $page = get_page_by_path( $page_slug, OBJECT, 'page' );
