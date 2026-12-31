@@ -5267,3 +5267,23 @@ body.vvm-has-hero-header:has(.vvm-villa-gallery-hero__stage .is-active > .vvm-vi
 .vvm-landing-team .split-content__media-frame img {
 	object-position: center 30%;
 }
+
+/* Retreat form dropdowns: a slightly smaller size so "Choose a range (USD,
+   before tax)" fits in full, and one column when the white box is too
+   narrow for two (small laptops and tablets). */
+.vvm-landing-form .vvm-landing-form__fields {
+	container-type: inline-size;
+}
+
+.vvm-landing-form .vvm-contact-form select {
+	padding-right: 2.1rem;
+	padding-left: 0.75rem;
+	background-position: right 0.75rem center;
+	font-size: 0.875rem;
+}
+
+@container (max-width: 36rem) {
+	.vvm-landing-form .vvm-contact-form .vvm-contact-form__fields {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
