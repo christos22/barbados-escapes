@@ -1,0 +1,26 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "gutenberg-lab-blocks/landing-form",
+	"version": "0.1.0",
+	"title": "Landing Enquiry Form",
+	"category": "widgets",
+	"icon": "feedback",
+	"description": "Shows a Contact Form 7 form chosen by name, so the same page works on local, staging and live.",
+	"keywords": [ "form", "enquiry", "contact", "trade", "guest" ],
+	"attributes": {
+		"formSlug": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"supports": {
+		"html": false,
+		"spacing": {
+			"margin": [ "top", "bottom" ]
+		}
+	},
+	"textdomain": "gutenberg-lab-blocks",
+	"editorScript": "file:./index.js",
+	"render": "file:./render.php"
+}

@@ -399,6 +399,33 @@ function gutenberg_lab_vvm_seo_get_context() {
 	if ( $post instanceof WP_Post ) {
 		$slug = $post->post_name;
 
+		// Editable SEO fields (page sidebar) win over every rule below, so
+		// editors can set a landing page's title and description themselves.
+		if ( 'page' === $post->post_type ) {
+			$custom_title       = trim( (string) get_post_meta( $post->ID, 'landing_seo_title', true ) );
+			$custom_description = trim( (string) get_post_meta( $post->ID, 'landing_seo_description', true ) );
+
+			if ( '' !== $custom_title || '' !== $custom_description ) {
+				$defaults = $known['pages'][ $slug ] ?? array();
+				$context  = array_merge( $context, $defaults );
+
+				if ( '' !== $custom_title ) {
+					$context['title'] = $custom_title;
+				} elseif ( empty( $context['title'] ) ) {
+					$context['title'] = sprintf( '%s | %s', html_entity_decode( get_the_title( $post ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ), get_bloginfo( 'name' ) );
+				}
+
+				if ( '' !== $custom_description ) {
+					$context['description'] = gutenberg_lab_vvm_seo_clean_description( $custom_description );
+				} elseif ( empty( $context['description'] ) ) {
+					$context['description'] = gutenberg_lab_vvm_seo_clean_description( wp_trim_words( wp_strip_all_tags( $post->post_content ), 28 ) );
+				}
+
+				$context['kind'] = 'page';
+				return $context;
+			}
+		}
+
 		if ( 'page' === $post->post_type && isset( $known['pages'][ $slug ] ) ) {
 			$context = array_merge( $context, $known['pages'][ $slug ] );
 			$context['kind'] = 'page';
@@ -1346,6 +1373,14 @@ function gutenberg_lab_vvm_seo_get_schema_graph( $context, $image ) {
 	if ( 'service' === ( $context['schema'] ?? '' ) ) {
 		$graph[] = gutenberg_lab_vvm_seo_get_experiences_service_schema( $context );
 	}
+
+	/**
+	 * Lets plugins add schema nodes, such as FAQPage from the FAQ block.
+	 *
+	 * @param array<int, array<string, mixed>> $graph   Schema graph nodes.
+	 * @param array<string, mixed>             $context SEO context for this request.
+	 */
+	$graph = (array) apply_filters( 'gutenberg_lab_vvm_seo_schema_graph', $graph, $context );
 
 	return array(
 		'@context' => 'https://schema.org',

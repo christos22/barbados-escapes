@@ -1430,6 +1430,7 @@ function gutenberg_lab_vvm_should_load_contact_form_7_assets() {
 	}
 
 	return has_block( 'contact-form-7/contact-form-selector', $post )
+		|| has_block( 'gutenberg-lab-blocks/landing-form', $post )
 		|| has_shortcode( $post->post_content, 'contact-form-7' );
 }
 

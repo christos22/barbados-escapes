@@ -1,0 +1,74 @@
+// Good to know: a thin-ruled list, one question per row, answers open in place.
+.vvm-faq {
+	max-width: 760px;
+	margin-inline: auto;
+	border-top: 1px solid rgb(30 61 47 / 25%);
+}
+
+.vvm-faq__item {
+	border-bottom: 1px solid rgb(30 61 47 / 25%);
+}
+
+.vvm-faq__question {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: 1.1rem 0;
+	color: var(--wp--preset--color--dark-green);
+	font-weight: 600;
+	cursor: pointer;
+	list-style: none;
+
+	// Safari still draws its own marker unless we hide it here.
+	&::-webkit-details-marker {
+		display: none;
+	}
+
+	// A plus that turns into a minus when the answer is open: the vertical
+	// bar rotates flat, so the change animates with the answer.
+	&::after {
+		content: "";
+		flex: 0 0 auto;
+		width: 0.85rem;
+		height: 0.85rem;
+		background:
+			linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat,
+			linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat;
+		color: var(--wp--preset--color--gold);
+		transition: transform 320ms ease;
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--wp--preset--color--dark-green);
+		outline-offset: 3px;
+	}
+}
+
+.vvm-faq__item[open]:not(.is-closing) > .vvm-faq__question::after {
+	background:
+		linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat;
+	transform: rotate(180deg);
+}
+
+// view.js slides the answer open and closed; this keeps the slide clipped.
+.vvm-faq__answer {
+	box-sizing: border-box;
+	overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.vvm-faq__question::after {
+		transition: none;
+	}
+}
+
+.vvm-faq__answer {
+	color: var(--wp--preset--color--dark-green);
+
+	// Spacing sits on the paragraph so the answer can slide all the way shut.
+	> p {
+		margin: 0;
+		padding-bottom: 1.25rem;
+	}
+}

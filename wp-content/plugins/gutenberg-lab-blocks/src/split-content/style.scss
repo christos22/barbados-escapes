@@ -155,6 +155,13 @@
 		object-fit: cover;
 	}
 
+	// Optional photo link: fills the frame so the whole photo is clickable.
+	&__media-link {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+
 	&__media-placeholder {
 		display: grid;
 		place-items: center;
@@ -487,8 +494,10 @@
 // feature section (src/feature-carousel/style.scss) so both pages match.
 // ---------------------------------------------------------------------------
 .wp-block-gutenberg-lab-blocks-split-content.split-content--layout-feature {
-	--split-content-feature-media-share: 51fr; // photo is about half the width
-	--split-content-feature-panel-share: 49fr;
+	// Exactly half each, so photo edges line up from block to block (Natalie,
+	// 28 Dec 2026).
+	--split-content-feature-media-share: 1fr;
+	--split-content-feature-panel-share: 1fr;
 	--split-content-feature-height: clamp(30rem, 42vw, 44rem);
 	// Cream visible above/below the white box and on the outer edge.
 	--split-content-feature-inset-block: clamp(2rem, 4.5vw, 3.5rem);

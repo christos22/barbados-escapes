@@ -141,6 +141,15 @@
 	&__sentinel {
 		height: 1px;
 	}
+}
+
+// Villa card details (facts, price, buttons) are shared with landing page
+// "Villas by tag" grids, so tagged villas look exactly like search results.
+// The card grid loads this stylesheet when it renders a tag grid.
+.vvm-villa-search-results,
+.vvm-card-grid--source-villa-tag {
+	--vvm-results-gold: var(--wp--preset--color--gold, #c4922a);
+	--vvm-results-green: var(--wp--preset--color--dark-green, #1e3d2f);
 
 	// Give the two-column results layout a more generous desktop gutter while
 	// leaving the shared card-grid spacing and single-column mobile flow intact.
@@ -474,11 +483,11 @@
 
 @media (max-width: 781px) {
 
-	.vvm-villa-search-results .vvm-card-grid__card-fact {
+	:is(.vvm-villa-search-results, .vvm-card-grid--source-villa-tag) .vvm-card-grid__card-fact {
 		font-size: 12px;
 	}
 
-	.vvm-villa-search-results .vvm-card-grid__card--fact-strip-roomy .vvm-card-grid__card-facts--icons {
+	:is(.vvm-villa-search-results, .vvm-card-grid--source-villa-tag) .vvm-card-grid__card--fact-strip-roomy .vvm-card-grid__card-facts--icons {
 		box-sizing: border-box;
 		flex-wrap: wrap;
 		max-width: 100%;
@@ -486,11 +495,11 @@
 		row-gap: 0.65rem;
 	}
 
-	.vvm-villa-search-results .vvm-card-grid__card--facts-inline-layout .vvm-card-grid__card-fact {
+	:is(.vvm-villa-search-results, .vvm-card-grid--source-villa-tag) .vvm-card-grid__card--facts-inline-layout .vvm-card-grid__card-fact {
 		font-size: clamp(0.62rem, 2.8vw, 0.72rem);
 	}
 
-	.vvm-villa-search-results .vvm-card-grid__card--facts-inline-layout .vvm-card-grid__card-fact--price {
+	:is(.vvm-villa-search-results, .vvm-card-grid--source-villa-tag) .vvm-card-grid__card--facts-inline-layout .vvm-card-grid__card-fact--price {
 		font-size: clamp(0.78rem, 3.5vw, 0.95rem);
 	}
 

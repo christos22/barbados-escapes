@@ -150,6 +150,7 @@ export default function Edit( { attributes, setAttributes } ) {
 		imageId,
 		imageUrl,
 		imageAlt,
+		mediaLink,
 		videoId,
 		videoSource,
 		videoUrl,
@@ -667,6 +668,21 @@ export default function Edit( { attributes, setAttributes } ) {
 						</>
 					) : null }
 					{ renderMediaUploader() }
+					{ 'image' === mediaType ? (
+						// Optional link on the photo, e.g. to the villa it shows.
+						// PHP wraps the image in the link on the frontend.
+						<TextControl
+							label={ __( 'Photo link (optional)', 'gutenberg-lab-blocks' ) }
+							value={ mediaLink }
+							onChange={ ( value ) =>
+								setAttributes( { mediaLink: value } )
+							}
+							help={ __(
+								'A page address such as /villas/monkey-hill/. Leave empty for no link.',
+								'gutenberg-lab-blocks'
+							) }
+						/>
+					) : null }
 				</PanelBody>
 				{ hasSliderArrows ? (
 					<SliderArrowControlsPanel
