@@ -39,11 +39,15 @@ Every section can be hidden with the existing "Hide this block" toggle.
 
 ## Release steps
 
+Live WordPress root: `/var/www/barbadosescapes.com/public` (user `be`).
 `T=wp-content/plugins/gutenberg-lab-blocks/tools`. Each script is a dry run
 unless you add `apply`.
 
-1. **Code.** Merge the PR to `main`; `deploy-backend.yml` deploys it.
-2. **Staging, then live**, in this order:
+0. **Backup (live).** `wp db export ~/backups/live-before-retreats-$(date +%F-%H%M).sql`
+   and check the file is not empty.
+1. **Code.** Merge the PR to `main`; `deploy-backend.yml` deploys the theme
+   and plugin to live. Wait for the run to pass.
+2. **Forms and page**, in this order:
 
    ```bash
    wp eval-file $T/landing-pages/setup-forms.php            # dry run
@@ -52,32 +56,41 @@ unless you add `apply`.
    wp eval-file $T/landing-pages/setup-retreats-page.php apply
    ```
 
-   The page is created as a **draft**, with the photos in place. Review it,
-   then publish. On an environment where the page or forms already exist
-   (staging), add `update` to the forms run and `content` to the page run to
-   rebuild them from the final design (a revision keeps the old page).
-3. **Footer links**, once the page is published. Retreats, plus Collections,
-   which Christos promised Natalie for the footer Explore menu (16 Dec):
+   On live this creates the Retreats tag, tags the six villas, sets their
+   short names and landing prices, imports the photos and creates the page as
+   a **draft**. Review it logged in, then publish:
+   `wp post update <page id> --post_status=publish`.
+   On an environment where the page or forms already exist (staging), add
+   `update retreat-enquiry` to the forms run and `content` to the page run
+   (a revision keeps the old page).
+3. **Footer menus** (all pages, Natalie 30 Dec), once the page is published:
 
    ```bash
-   wp eval-file $T/navigation/add-footer-link.php Retreats barbados-retreat-villas          # dry run
-   wp eval-file $T/navigation/add-footer-link.php Retreats barbados-retreat-villas apply
-   wp eval-file $T/navigation/add-footer-link.php Collections collections apply
+   wp eval-file $T/navigation/set-footer-menu.php villas "All Villas=/villas/" "Collections=collections" "Locations=locations" apply
+   wp eval-file $T/navigation/set-footer-menu.php explore "About Us=about-us" "Experiences=experiences" "Retreats=barbados-retreat-villas" "Contact=contact" apply
    ```
 
-4. **Cloudflare.** The footer is on every page: purge everything.
-5. **Verify logged out**, desktop and phone: slider shows the six villas (Kaiso and
-   Kai, Seastar House, Monkey Hill, Ocean Heights, Tara House, Seascape), price
-   high to low, and no "Kaiso" on its own; FAQ opens; a test enquiry arrives; footer shows Retreats and Collections;
-   Retreats is not on /collections/ or in the /villas/ filter; page source has
-   the SEO title, description and an `FAQPage` node.
+   Run without `apply` first to see the current links and the new ones.
+4. **Caches.** `wp cache flush`, then purge everything in Cloudflare (the
+   footer is on every page).
+5. **Verify logged out**, desktop and phone: slider shows the six villas
+   (Kaiso and Kai, Tara House, Monkey Hill, Seastar House, Ocean Heights,
+   Seascape) with Seastar from $1,900 and Seascape from $1,290; FAQ opens; a
+   test enquiry reaches natalie@; footer shows the new Our Villas and Explore
+   links and the smaller logo on phones; page source has the SEO title,
+   description, `index` robots and an `FAQPage` node; the page is listed in
+   `/wp-sitemap-posts-page-1.xml`. Then submit the URL in Google Search
+   Console (URL inspection > Request indexing).
 
 ## Rollback
 
 - Page: set it to draft. Its revisions keep earlier content.
-- Footer menu: the old menu is in `_footer_menu_backup` meta on the menu post.
-- Tags and forms: the scripts never delete anything. The only tag they remove
-  is Retreats from a villa titled exactly "Kaiso".
+- Footer menus: each old menu is in `_footer_menu_backup` meta on its menu post
+  (`wp post meta get <menu id> _footer_menu_backup`).
+- Forms, tags and villa meta: the scripts never delete anything. The only tag
+  they remove is Retreats from a villa titled exactly "Kaiso".
+- Code: revert the merge commit on `main` (deploys automatically).
+- Everything: `wp db import` the backup from step 0.
 
 ## Making the next landing page
 
