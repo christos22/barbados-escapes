@@ -1,0 +1,1 @@
+document.querySelectorAll(".vvm-jotform").forEach(e=>{const t=e.querySelector(".vvm-jotform__frame");let o="complete"===document.readyState;window.addEventListener("load",()=>{setTimeout(()=>{o=!0})}),t?.addEventListener("load",()=>{o&&e.scrollIntoView({block:"start"})})});

@@ -7,7 +7,8 @@
  *
  * - Villa Tags: a private tag list that feeds villa grids on landing pages only.
  * - Villa lookups by tag, sorted by price, for the Card Grid "Villas by tag" source.
- * - Editable SEO title and meta description fields on pages.
+ * - Editable SEO title and meta description fields on pages, plus a switch that
+ *   hides a page from search engines and the sitemap.
  * - FAQPage schema built from the FAQ blocks on the page.
  * - The "Landing page" starter pattern offered when a new page is created.
  *
@@ -201,6 +202,23 @@ function gutenberg_lab_blocks_register_page_seo_meta() {
 			)
 		);
 	}
+
+	// "Hide from search engines": the theme's inc/seo.php reads this for the
+	// robots tag and the sitemap.
+	register_post_meta(
+		'page',
+		'landing_seo_noindex',
+		array(
+			'type'              => 'boolean',
+			'single'            => true,
+			'default'           => false,
+			'show_in_rest'      => true,
+			'sanitize_callback' => 'rest_sanitize_boolean',
+			'auth_callback'     => static function ( $allowed, $meta_key, $post_id ) {
+				return current_user_can( 'edit_post', $post_id );
+			},
+		)
+	);
 }
 add_action( 'init', 'gutenberg_lab_blocks_register_page_seo_meta' );
 

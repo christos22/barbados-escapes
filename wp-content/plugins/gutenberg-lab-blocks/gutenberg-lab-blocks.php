@@ -479,6 +479,7 @@ function gutenberg_lab_blocks_register_blocks() {
 	register_block_type( __DIR__ . '/build/faq' );
 	register_block_type( __DIR__ . '/build/faq-item' );
 	register_block_type( __DIR__ . '/build/landing-form' );
+	register_block_type( __DIR__ . '/build/jotform-form' );
 	register_block_type( __DIR__ . '/build/stack-tabs' );
 	register_block_type( __DIR__ . '/build/stack-tab' );
 	register_block_type( __DIR__ . '/build/stack-tab-item' );
