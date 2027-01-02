@@ -1,0 +1,17 @@
+// No box of its own: put the block inside a group to give it a background or
+// border, like the white box on the Guest Registration page.
+.vvm-jotform {
+	width: 100%;
+	// Keeps the top of the form clear of the sticky header when we scroll to it.
+	scroll-margin-top: 7rem;
+}
+
+.vvm-jotform__frame {
+	display: block;
+	width: 100%;
+	min-width: 100%;
+	max-width: 100%;
+	// Starting height only: Jotform's script sets the real one once it loads.
+	height: 539px;
+	border: 0;
+}

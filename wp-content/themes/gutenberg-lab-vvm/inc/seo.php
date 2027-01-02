@@ -115,7 +115,17 @@ function gutenberg_lab_vvm_seo_is_password_protected_post( $post ) {
 }
 
 /**
- * Adds noindex/nofollow to password-protected singular views.
+ * Checks the "Hide from search engines" switch in a page's SEO panel.
+ *
+ * @param mixed $post Potential post object.
+ * @return bool
+ */
+function gutenberg_lab_vvm_seo_is_hidden_page( $post ) {
+	return $post instanceof WP_Post && 'page' === $post->post_type && (bool) get_post_meta( $post->ID, 'landing_seo_noindex', true );
+}
+
+/**
+ * Adds noindex/nofollow to password-protected pages and hidden pages.
  *
  * Crawlers can still fetch the page and see the directive, while the content
  * remains protected by WordPress' password form.
@@ -126,7 +136,7 @@ function gutenberg_lab_vvm_seo_is_password_protected_post( $post ) {
 function gutenberg_lab_vvm_seo_password_protected_robots( $robots ) {
 	$post = is_singular() ? get_queried_object() : null;
 
-	if ( ! gutenberg_lab_vvm_seo_is_password_protected_post( $post ) ) {
+	if ( ! gutenberg_lab_vvm_seo_is_password_protected_post( $post ) && ! gutenberg_lab_vvm_seo_is_hidden_page( $post ) ) {
 		return $robots;
 	}
 
@@ -171,7 +181,34 @@ function gutenberg_lab_vvm_seo_get_password_protected_post_ids( $post_type ) {
 }
 
 /**
- * Excludes password-protected content from WordPress core XML sitemaps.
+ * Returns IDs of pages with "Hide from search engines" switched on.
+ *
+ * @param string $post_type Post type currently being listed in a core sitemap.
+ * @return int[]
+ */
+function gutenberg_lab_vvm_seo_get_hidden_page_ids( $post_type ) {
+	if ( 'page' !== $post_type ) {
+		return array();
+	}
+
+	return array_map(
+		'intval',
+		get_posts(
+			array(
+				'post_type'      => 'page',
+				'post_status'    => 'publish',
+				'fields'         => 'ids',
+				'posts_per_page' => -1,
+				'no_found_rows'  => true,
+				'meta_key'       => 'landing_seo_noindex', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+				'meta_value'     => '1', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+			)
+		)
+	);
+}
+
+/**
+ * Excludes password-protected content and hidden pages from WordPress core XML sitemaps.
  *
  * When an editor clears the post password, the post stops matching this query
  * and automatically returns to the sitemap.
@@ -181,7 +218,10 @@ function gutenberg_lab_vvm_seo_get_password_protected_post_ids( $post_type ) {
  * @return array<string, mixed>
  */
 function gutenberg_lab_vvm_seo_exclude_password_protected_posts_from_sitemaps( $args, $post_type ) {
-	$protected_ids = gutenberg_lab_vvm_seo_get_password_protected_post_ids( $post_type );
+	$protected_ids = array_merge(
+		gutenberg_lab_vvm_seo_get_password_protected_post_ids( $post_type ),
+		gutenberg_lab_vvm_seo_get_hidden_page_ids( $post_type )
+	);
 
 	if ( empty( $protected_ids ) ) {
 		return $args;

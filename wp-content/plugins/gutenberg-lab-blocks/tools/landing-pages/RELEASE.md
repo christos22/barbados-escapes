@@ -97,3 +97,15 @@ Pages > Add New > choose **Landing page**, or duplicate the Retreats page
 (Appearance > Editor > Pages > ... > Duplicate). Then set the villa tag in the
 "Villas by tag" grid, pick the form, fill the SEO panel, and hide any section
 the page doesn't need.
+
+## Guest Registration page (January 2027)
+
+The page (`/guest-registration/`) is edited by hand; there is no setup script.
+After the code is live:
+
+1. In the white box, add the **Jotform Form** block and paste the form's link or
+   embed code. Only the form number is saved, so it survives any editor's save.
+2. Page sidebar > SEO: switch on **Hide from search engines** (noindex, and out
+   of the sitemap). Do this before removing the page password.
+3. Hero block: set the height to **Medium** (about half a laptop screen).
+4. Set the page's visibility to Public, then check the form on a phone.

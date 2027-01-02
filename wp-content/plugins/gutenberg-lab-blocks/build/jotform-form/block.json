@@ -1,0 +1,41 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "gutenberg-lab-blocks/jotform-form",
+  "version": "0.1.0",
+  "title": "Jotform Form",
+  "category": "widgets",
+  "icon": "clipboard",
+  "description": "Shows a Jotform form on the page. Paste the form's link or embed code.",
+  "keywords": [
+    "jotform",
+    "form",
+    "registration",
+    "embed"
+  ],
+  "attributes": {
+    "formId": {
+      "type": "string",
+      "default": ""
+    },
+    "formTitle": {
+      "type": "string",
+      "default": ""
+    }
+  },
+  "supports": {
+    "html": false,
+    "multiple": false,
+    "spacing": {
+      "margin": [
+        "top",
+        "bottom"
+      ]
+    }
+  },
+  "textdomain": "gutenberg-lab-blocks",
+  "editorScript": "file:./index.js",
+  "style": "file:./style-index.css",
+  "viewScript": "file:./view.js",
+  "render": "file:./render.php"
+}

@@ -1,5 +1,6 @@
 /**
- * "SEO" panel in the page sidebar: title and meta description for search.
+ * "SEO" panel in the page sidebar: title and meta description for search, and a
+ * switch that hides the page from search engines.
  *
  * Plain script (no build step), like block-visibility-editor.js. The values are
  * page meta registered in includes/landing-pages.php; the theme's inc/seo.php
@@ -12,7 +13,7 @@
 		return;
 	}
 
-	const { TextControl, TextareaControl } = components;
+	const { TextControl, TextareaControl, ToggleControl } = components;
 	const { useDispatch, useSelect } = data;
 	const { PluginDocumentSettingPanel } = editor;
 	const { createElement: el } = element;
@@ -64,6 +65,13 @@
 				value: description,
 				onChange: ( value ) => setMeta( 'landing_seo_description', value ),
 				help: countHelp( description, DESCRIPTION_LIMIT ),
+				__nextHasNoMarginBottom: true,
+			} ),
+			el( ToggleControl, {
+				label: __( 'Hide from search engines', 'gutenberg-lab-blocks' ),
+				checked: !! meta.landing_seo_noindex,
+				onChange: ( value ) => setMeta( 'landing_seo_noindex', value ),
+				help: __( 'Adds noindex and leaves the page out of the sitemap. Anyone with the link can still open it.', 'gutenberg-lab-blocks' ),
 				__nextHasNoMarginBottom: true,
 			} ),
 			el(
